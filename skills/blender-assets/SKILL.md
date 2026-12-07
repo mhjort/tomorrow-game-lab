@@ -113,10 +113,11 @@ R.render_parts_sheet(body, ".lab/previews/plough-parts.png")
 ## Review loop (always)
 1. `pnpm assets <name>`
 2. **Look at `.lab/previews/<name>.png`** and compare it with the key art and the art bible. A level or landscape framed whole is a few pixels per prop: frame the player's view with `L.finish(__file__, style, {"target": (x, y, z), "distance": d, "fov_deg": 60, "size": (1344, 768)})`. Fix the silhouette, proportions and colours before writing any game code that uses the asset.
-3. `L.finish` fails the build on **z-fighting**: faces of different materials that lie in the same plane, face the
-   same way and overlap ("Z-FIGHT Tower_stoneLit / Tower_stoneWarm: 23 m2 … near (x, y, z)"). Fix the geometry:
-   move one surface by ≥ 1 cm, or end the hidden part inside the solid it meets. `check_coplanar=False` is only for
-   intended decals.
+3. `L.finish` fails the build on **z-fighting**: faces of different materials that lie in the same plane, are seen
+   from the same side and overlap ("Z-FIGHT Tower_stoneLit / Tower_stoneWarm: 23 m2 … near (x, y, z)"). An open
+   shell (a tube without caps, a plane, a terrain sheet) counts from both sides unless its material culls back
+   faces. Fix the geometry: move one surface by ≥ 1 cm, or end the hidden part inside the solid it meets.
+   `check_coplanar=False` is only for intended decals.
 4. Run `inspect_glb.ts` and confirm the colliders list contains every gameplay surface.
 
 ## Gotchas
@@ -131,7 +132,9 @@ R.render_parts_sheet(body, ".lab/previews/plough-parts.png")
   plinth top (both z = 0) striped the bell tower's floor in the game. A block resting **on** another is fine (their
   contact faces face opposite ways and are hidden); a block passing **through** a slab must end inside it, not flush
   with its underside. The `finish()` check catches both.
-- Two meshes of one surface (a grass hilltop over a valley) overlap somewhere: offset the hidden one by ≥ 15 cm, not a few. A vertical offset barely separates near-vertical faces (their plane distance is offset × normal.z), and the `finish()` check flagged a 4 cm one on a steep bank.
+- A lining inside a cut (a cup's wall, a pipe in a drilled hole, a frame in a window opening) must not sit at the cut's own size: the cut leaves faces in the surface exactly there. The minigolf cup's wall was an open tube at the cup's radius and its rim flickered between turf and cup colour; `cut_hole` now makes the wall 1 cm wider. The contact was opposite-facing, which the check used to pass as hidden, but an open tube is seen through its back faces.
+- Two meshes of one surface (a grass hilltop over a valley) overlap somewhere: offset the hidden one by ≥ 30 cm, not a few. A vertical offset barely separates near-vertical faces (their plane distance is offset × normal.z), and two grids of different spacing drift apart between grid points: the `finish()` check flagged 4 cm on a steep bank and 15 cm on a long drop.
+- `recalc_face_normals` on an open sheet (terrain, a plane) may turn every face downward. It renders the same when the material is double-sided, but the z-fighting check once compared only faces with the same normal, so a down-facing valley was never checked against the hill above it.
 - Put props on terrain by **raycasting the mesh** (`mathutils.bvhtree.BVHTree.FromObject` + `ray_cast` down), not by evaluating the height function the mesh was sampled from: between grid points the mesh is linear, and on slopes props sank by up to a metre.
 - Booleans: use the EXACT solver (the `boolean_cut` default), and cut a single mesh before joining it with others. A cutter built with bmesh must have outward normals (`bmesh.ops.recalc_face_normals`): an inside-out cutter makes the cut a silent no-op (the bell tower's arches were simply missing). The cut also appends an empty material slot to the target, so find slots by name (`obj.data.materials.find("stoneShade")`), not by index.
 - `poly.center` and `poly.normal` are object-local. `L.box` keeps its origin at the box's middle, so compare face centres with world heights via `obj.matrix_world @ poly.center`.

@@ -87,11 +87,12 @@ def spaced(a, b, n, power=1.0):
 
 
 # the near hill (grass) and the valley + far hills (hillMid; the game's fog hazes them with distance)
-# Two meshes of the same surface h: where they overlap (y 4..5.5) the valley mesh sits 15 cm lower (4 cm was not enough on steep faces: a vertical
-# offset barely separates near-vertical planes), so they never
-# share a plane (z-fighting; lab_bpy's finish() check)
+# Two meshes of the same surface h: where they overlap (y 4..5.5) the valley mesh sits 30 cm lower, so they never
+# share a plane (z-fighting; lab_bpy's finish() check). 4 cm was not enough on steep faces (a vertical offset barely
+# separates near-vertical planes), and 15 cm not on the drop to the right: the two grids differ, so between grid
+# points the meshes drift apart from h by more than that and 0.7 m2 of them met.
 terrain("Hill", h, spaced(-14, 22, 90), spaced(-9, 5.5, 40), MAT["grass"])
-terrain("Valley", lambda x, y: h(x, y) - 0.15 * (1 - smooth(5.5, 6.0, y)), spaced(-60, 80, 200), spaced(4, 160, 130, 1.6), MAT["hillMid"])
+terrain("Valley", lambda x, y: h(x, y) - 0.3 * (1 - smooth(5.5, 6.0, y)), spaced(-60, 80, 200), spaced(4, 160, 130, 1.6), MAT["hillMid"])
 L.tag_collider(bpy.data.objects["Valley"], "trimesh")
 # everything stands on the MESH, found by raycasting it: the mesh is linear between grid points, and props placed on
 # the smooth function h() sank up to a metre into the slopes (orchard trees showed only their branch tips)

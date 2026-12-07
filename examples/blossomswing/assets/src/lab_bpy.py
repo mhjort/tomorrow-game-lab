@@ -189,14 +189,16 @@ def cut_hole(surface, x, y, z, radius, depth, mat=None, name="Hole", sensor=True
     adds an open wall + floor tagged as trimesh colliders, and (optionally) a hidden trigger sensor at the
     bottom named <name>Sensor. z = surface top height at (x, y). Never fake holes with a dark decal:
     physics needs geometry to drop into, and judges notice.
+    The wall is 1 cm wider than the cut: at the cut's own radius it lay in the faces the cut leaves in the
+    surface, and the rim of the minigolf cup flickered between turf and cup colour (z-fighting).
     Returns dict(wall=, floor=, sensor=)."""
     cutter = cylinder(f"{name}Cutter", radius, depth * 4 + 1.0, (x, y, z), vertices)
     boolean_cut(surface, cutter)
-    bpy.ops.mesh.primitive_cylinder_add(radius=radius, depth=depth, vertices=vertices, end_fill_type="NOTHING",
+    bpy.ops.mesh.primitive_cylinder_add(radius=radius + 0.01, depth=depth, vertices=vertices, end_fill_type="NOTHING",
                                         location=(x, y, z - depth / 2))
     wall = bpy.context.active_object
     wall.name = f"{name}Wall"
-    floor = cylinder(f"{name}Floor", radius + 0.01, 0.02, (x, y, z - depth - 0.01), vertices)
+    floor = cylinder(f"{name}Floor", radius + 0.02, 0.02, (x, y, z - depth - 0.01), vertices)
     for o in (wall, floor):
         if mat:
             assign(o, mat)
@@ -372,21 +374,48 @@ def _inside(p, tri):
     return all((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) >= -1e-9 for a, b in zip(tri, tri[1:] + tri[:1]))
 
 
+def _open_polygons(me):
+    """Indices of the polygons in open shells: connected parts of the mesh with an edge that doesn't join exactly
+    two faces (a tube without caps, a single plane). A closed part is a solid."""
+    parent = list(range(len(me.polygons)))
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    edges = {}
+    for p in me.polygons:
+        for k in p.edge_keys:
+            edges.setdefault(k, []).append(p.index)
+    for ps in edges.values():
+        for q in ps[1:]:
+            parent[root(q)] = root(ps[0])
+    open_roots = {root(ps[0]) for ps in edges.values() if len(ps) != 2}
+    return {i for i in range(len(parent)) if root(i) in open_roots}
+
+
 def find_coplanar_overlaps(objs=None, dist=1e-3, min_area=1e-4):
     """Pairs of faces that lie in the same plane, face the same way and overlap: they z-fight in the game
     (stripes that crawl as the camera moves). A shaft top flush with the plinth top on the bell tower's floor
     flickered for five judge rounds before a player saw it. Overlaps covered by an opposite-facing coplanar face
     (one solid resting on another: their contact faces are hidden) and overlaps of one material (they shade to the
-    same pixels) are ignored. Returns [(objA, objB, area, (x,y,z))]."""
+    same pixels) are ignored. An open shell (a tube without caps, a plane) is seen from both sides unless its
+    material culls back faces, so its faces count facing both ways and never hide a contact: the minigolf cup's
+    wall, an open tube in the faces the hole cut into the turf, passed as a "hidden contact" and flickered.
+    Returns [(objA, objB, area, (x,y,z))]."""
     objs = objs or [o for o in bpy.context.scene.objects if o.type == "MESH" and not o.get("collider_only") and not o.get("sensor")]
     dg = bpy.context.evaluated_depsgraph_get()
-    buckets = {}  # (rounded normal, plane-distance cell) -> [(obj name, 3D verts, d)]
+    buckets = {}  # (rounded normal, plane-distance cell) -> [(obj name, 3D verts, normal, d, solid, back)]
     for o in objs:
         ev = o.evaluated_get(dg)
         me = ev.to_mesh()
         me.calc_loop_triangles()
         mw = o.matrix_world
         mats = [m.name if m else "" for m in me.materials]
+        culled = [bool(m and m.use_backface_culling) for m in me.materials]
+        shell = _open_polygons(me)
         for lt in me.loop_triangles:
             vs = [mw @ me.vertices[i].co for i in lt.vertices]
             mat = mats[lt.material_index] if lt.material_index < len(mats) else ""
@@ -395,8 +424,11 @@ def find_coplanar_overlaps(objs=None, dist=1e-3, min_area=1e-4):
                 continue
             n.normalize()
             d = n.dot(vs[0])
-            key = (round(n.x, 2) + 0.0, round(n.y, 2) + 0.0, round(n.z, 2) + 0.0, math.floor(d / (2 * dist)))
-            buckets.setdefault(key, []).append((f"{o.name}[{mat}]", vs, n, d))
+            is_shell = lt.polygon_index in shell
+            two_sided = is_shell and not (lt.material_index < len(culled) and culled[lt.material_index])
+            for vs2, n2, d2, back in ((vs, n, d, False), (vs[::-1], -n, -d, True)) if two_sided else ((vs, n, d, False),):
+                key = (round(n2.x, 2) + 0.0, round(n2.y, 2) + 0.0, round(n2.z, 2) + 0.0, math.floor(d2 / (2 * dist)))
+                buckets.setdefault(key, []).append((f"{o.name}[{mat}]", vs2, n2, d2, not is_shell, back))
         ev.to_mesh_clear()
 
     def frame(n):
@@ -414,16 +446,17 @@ def find_coplanar_overlaps(objs=None, dist=1e-3, min_area=1e-4):
             continue
         u, v = frame(tris[0][2])
         d0 = tris[0][3]
-        opp = [proj(vs, u, v) for c in (-cell - 2, -cell - 1, -cell) for _, vs, _, d2 in buckets.get((-nx + 0.0, -ny + 0.0, -nz + 0.0, c), []) if abs(d2 + d0) < dist]
+        opp = [proj(vs, u, v) for c in (-cell - 2, -cell - 1, -cell) for _, vs, _, d2, solid, _ in buckets.get((-nx + 0.0, -ny + 0.0, -nz + 0.0, c), []) if solid and abs(d2 + d0) < dist]
         own = len(tris)
         # sweep along u: only triangles whose u-ranges overlap are compared (big flat floors have thousands)
-        items = sorted(((min(p[0] for p in t), max(p[0] for p in t), i, name, t, d, vs) for i, (name, vs, _, d) in enumerate(near) for t in [proj(vs, u, v)]))
+        items = sorted(((min(p[0] for p in t), max(p[0] for p in t), i, name, t, d, vs, back) for i, (name, vs, _, d, _, back) in enumerate(near) for t in [proj(vs, u, v)]))
         active = []
-        for lo, hi, i, na, ta, da, va in items:
+        for lo, hi, i, na, ta, da, va, ba in items:
             active = [x for x in active if x[1] > lo + 1e-6]
-            for _, _, j, nb, tb, db, _ in active:
-                if (i >= own and j >= own) or abs(da - db) >= dist or na.split("[")[-1] == nb.split("[")[-1]:
-                    continue  # next cell's own pair, or the same material (identical pixels: no visible fight)
+            for _, _, j, nb, tb, db, _, bb in active:
+                if (i >= own and j >= own) or abs(da - db) >= dist or na.split("[")[-1] == nb.split("[")[-1] or (ba and bb):
+                    continue  # next cell's own pair, the same material (identical pixels: no visible fight), or two
+                    # shells' back sides (their fronts are compared in the opposite bucket)
                 ov = _tri_overlap(ta, tb)
                 if len(ov) < 3 or abs(_area(ov)) < min_area:
                     continue
@@ -433,7 +466,7 @@ def find_coplanar_overlaps(objs=None, dist=1e-3, min_area=1e-4):
                 k = tuple(sorted((na, nb)))
                 a, at = found.get(k, (0.0, None))
                 found[k] = (a + abs(_area(ov)), at or tuple(round(x, 3) for x in (sum(va, mathutils.Vector()) / 3)))
-            active.append((lo, hi, i, na, ta, da, va))
+            active.append((lo, hi, i, na, ta, da, va, ba))
     return [(k[0], k[1], a, at) for k, (a, at) in sorted(found.items(), key=lambda kv: -kv[1][0])]
 
 
@@ -441,7 +474,7 @@ def check_zfighting(objs=None, fail=True):
     """Print every z-fighting overlap; raise (fails the asset build) unless fail=False."""
     hits = find_coplanar_overlaps(objs)
     for a, b, area, at in hits:
-        print(f"[lab_bpy] Z-FIGHT {a} / {b}: {area:.4f} m2 of coplanar same-facing faces near {at}", file=sys.stderr)
+        print(f"[lab_bpy] Z-FIGHT {a} / {b}: {area:.4f} m2 of coplanar faces seen from the same side near {at}", file=sys.stderr)
     if hits and fail:
         raise RuntimeError(f"[lab_bpy] {len(hits)} z-fighting face overlaps (see above): move one surface by >= 1 cm "
                            "or remove the hidden one; pass check_coplanar=False to finish() only for intended decals")

@@ -79,6 +79,40 @@ L.finish(__file__, None, {})
   assert.equal(good.status, 0, good.stdout.slice(-2000) + good.stderr.slice(-2000));
 });
 
+test('lab_bpy.finish fails on an open shell lying in a solid\'s faces; cut_hole keeps its wall clear of the cut', { skip: !hasBlender() && 'blender missing', timeout: 120000 }, () => {
+  const proj = tmp('zfight-shell');
+  mkdirSync(join(proj, 'assets/src'), { recursive: true });
+  copyFileSync(join(SKILLS, 'blender-assets/scripts/lab_bpy.py'), join(proj, 'assets/src/lab_bpy.py'));
+  const head = `import os, sys; sys.path.insert(0, os.path.dirname(__file__))
+import bpy
+import lab_bpy as L
+L.reset_scene()
+turf, cup = L.material("Turf", (0.2, 0.6, 0.3, 1)), L.material("Cup", (0.1, 0.1, 0.1, 1))
+floor = L.box("Floor", (2, 2, 0.1), (0, 0, -0.05), turf)
+`;
+  // the minigolf cup as it was: an open tube (seen from inside, through its back faces) at the cut's own radius
+  const tube = (culled: boolean): string => `${head}L.boolean_cut(floor, L.cylinder("Cutter", 0.09, 1.0, (0, 0, 0), 32))
+bpy.ops.mesh.primitive_cylinder_add(radius=0.09, depth=0.15, vertices=32, end_fill_type="NOTHING", location=(0, 0, -0.075))
+L.assign(bpy.context.active_object, cup)
+bpy.context.active_object.name = "Wall"
+cup.use_backface_culling = ${culled ? 'True' : 'False'}
+L.finish(__file__, None, {})
+`;
+  writeFileSync(join(proj, 'assets/src/flush.py'), tube(false));
+  writeFileSync(join(proj, 'assets/src/culled.py'), tube(true)); // back faces not drawn: nothing to fight with
+  writeFileSync(join(proj, 'assets/src/hole.py'), `${head}L.cut_hole(floor, 0, 0, 0.0, 0.09, 0.15, cup, name="Cup")
+L.finish(__file__, None, {})
+`);
+  const build = (name: string): ReturnType<typeof run> => run(join(SKILLS, 'blender-assets/scripts/run_blender.sh'), [`assets/src/${name}.py`, '--no-preview'], { cwd: proj });
+  const flush = build('flush');
+  assert.notEqual(flush.status, 0, 'a tube in the faces of its own cut must fail the build');
+  assert.match(flush.stdout + flush.stderr, /Z-FIGHT Floor\[Turf\] \/ Wall\[Cup\]: 0\.0\d+ m2/);
+  for (const name of ['culled', 'hole']) {
+    const ok = build(name);
+    assert.equal(ok.status, 0, name + ok.stdout.slice(-2000) + ok.stderr.slice(-2000));
+  }
+});
+
 test('lab_bpy.instances: copies of a mesh export once, with EXT_mesh_gpu_instancing transforms', { skip: !hasBlender() && 'blender missing', timeout: 120000 }, () => {
   const proj = tmp('instances');
   mkdirSync(join(proj, 'assets/src'), { recursive: true });
