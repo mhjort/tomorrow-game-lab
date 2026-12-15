@@ -26,7 +26,20 @@ type Particle=ReturnType<typeof particle>
 // Each edge follows the posed length so a folded knee doesn't pull the belt.
 export function garment(mesh:T.SkinnedMesh,sleeves:boolean){
   const geo=mesh.geometry
-  const positions=geo.getAttribute('position'),normals=geo.getAttribute('normal')
+  const source=geo.getAttribute('position'),normals=geo.getAttribute('normal')
+  // Meshopt stores signed normalized positions. Cloth offsets can cross ±1
+  // and wrap to the opposite end of the model on an integer write.
+  if(source.normalized){
+    const floats=new T.Float32BufferAttribute(new Float32Array(source.count*3),3)
+    for(let i=0;i<source.count;i++)floats.setXYZ(i,source.getX(i),source.getY(i),source.getZ(i))
+    geo.setAttribute('position',floats)
+  }
+  const positions=geo.getAttribute('position')
+  // At rig setup the bones are still in their bind pose. Recover the model
+  // coordinates used by the clothing masks, including any decode transform.
+  const bind=mesh.skeleton.bones[0]!.matrixWorld.clone()
+    .multiply(mesh.skeleton.boneInverses[0]!).multiply(mesh.bindMatrix)
+  const anatomical=new T.Vector3()
   const ids=geo.getAttribute('skinIndex'),weights=geo.getAttribute('skinWeight')
   const bones=mesh.skeleton.bones.map(()=>new T.Matrix4())
   const unique=new Map<string,Particle>()
@@ -37,7 +50,7 @@ export function garment(mesh:T.SkinnedMesh,sleeves:boolean){
     let node=unique.get(key)
     if(node)node.indices.push(i)
     else{
-      node=particle(p,i,looseness(p,sleeves))
+      node=particle(p,i,looseness(anatomical.copy(p).applyMatrix4(bind),sleeves))
       unique.set(key,node)
     }
     node.normal.add(new T.Vector3().fromBufferAttribute(normals,i))
