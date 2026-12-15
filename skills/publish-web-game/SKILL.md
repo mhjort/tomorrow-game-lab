@@ -40,6 +40,7 @@ Never inline large assets as base64.
 node <game-judge skill>/scripts/playtest.ts          # serves dist/ via vite preview when dist/ exists
 ```
 - All scenarios must pass on **webgpu and webgl2**.
+- For CPU-deformed meshes, compare a moving sequence on the same ticks in dev and `pnpm release`. A regular Vite build can leave the GLBs uncompressed. Check normalized integer attributes, reordered indices and the decode transform in inverse bind matrices if a spike appears only in release. See the motion review in `game-judge` for a repeatable check.
 - **Look at the release screenshots next to the dev ones** (the playtest tests `dist/` whenever it is up to date). Passing asserts don't prove the release *looks* the same: meshopt quantization moves each mesh's dequantize transform into its node, and code that drops node transforms (instancing from a template, merging geometry) renders wrong in the release build only.
 - In `summary.md`, the **loading** line should show models, the Rapier `.wasm` and chunks in flight together ("max N in parallel"). A chain of one-at-a-time requests means something awaits too early. Every download belongs in the single `loading.parallel(...)` phase (see web-game-runtime).
 

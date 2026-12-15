@@ -83,6 +83,8 @@ test('site: landing page + every example assembled for GitHub Pages', { timeout:
     const rel = run('pnpm', ['--filter', name, 'run', 'release'], { cwd: ROOT });
     assert.equal(rel.status, 0, rel.stdout.slice(-2000) + rel.stderr.slice(-2000));
   }
+  const motion = run(process.execPath, ['--test', 'tests/release-motion.ts'], { cwd: join(ROOT, 'examples/ember') });
+  assert.equal(motion.status, 0, motion.stdout + motion.stderr);
   const r = run(process.execPath, [join(ROOT, 'lab/build-site.ts')]);
   assert.equal(r.status, 0, r.stderr);
   const index = readFileSync(join(ROOT, '_site/index.html'), 'utf8');

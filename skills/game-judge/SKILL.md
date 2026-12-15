@@ -1,6 +1,6 @@
 ---
 name: game-judge
-description: Test a web game in headless Chrome (WebGPU and WebGL2) with deterministic JSON scenarios and bots, capture screenshots, errors, perf and backend parity, then score it with independent judge agents (visual fidelity vs key art, gameplay vs brief, technical, asset quality) and produce a prioritized fix list. Use after building or changing a browser game, to verify it works, or to decide what to fix next.
+description: Test a web game in headless Chrome (WebGPU and WebGL2) with deterministic JSON scenarios and bots, capture screenshots, errors, perf and backend parity, then score it with independent judge agents (visual fidelity vs key art, gameplay vs brief, technical, asset quality) and produce a prioritized fix list. Use after building or changing a browser game, to diagnose motion defects, record a gameplay clip, verify it works, or decide what to fix next.
 ---
 
 # game-judge
@@ -25,6 +25,8 @@ Output goes to `.lab/runs/<ts>/`, with `.lab/runs/latest` linking to the newest 
 - `webgpu/*.png` and `webgl2/*.png`
 
 Exit codes: 0 = pass, 1 = a scenario failed or there was a console error, 2 = setup failure.
+
+For motion defects or a requested gameplay clip, use only the relevant replay and capture steps in `references/motion-review.md`. It covers replaying consecutive ticks, checking deformed triangles and capturing the actual game with synchronized sound.
 
 ### Scenarios (`tests/scenarios/*.json`, run in name order, fresh page each)
 ```json

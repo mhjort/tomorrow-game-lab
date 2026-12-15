@@ -93,4 +93,5 @@ Game code, bots and scripts are strict TypeScript (`tsconfig.json`: `strict`, `n
 - `references/rapier2d.md`: switching to 2D physics (top-down/side-on games)
 - `references/webgpu-notes.md`: WebGPURenderer, TSL materials, post-processing, fallback caveats
 - `references/perf-budget.md`: targets and how to measure them
+- `references/character-motion.md` for planted feet, procedural poses, deforming clothes, contact effects and switching views mid-action
 - `references/controls.md`: input/camera feel rules (feedback loops, dead zones, cancel, sensitivity) and how to test them with real input
