@@ -1,0 +1,118 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {action,animate,motion,segments,footwork} from '../src/motion.ts'
+
+function fighter(){
+  return {x:423,hp:100,age:0,walk:0,guard:false,stun:0,move:'kick'}
+}
+
+test('interrupted preparation never reaches full extension',()=>{
+  const f=fighter(),m=motion(f.x)
+  for(;f.age<=9;f.age++)animate(m,f,1,f.age,false)
+  assert.ok(action(m).chamber>.5)
+  f.move='';f.stun=13
+  for(let i=0;i<10;i++){
+    animate(m,f,1,10+i,false)
+    assert.equal(action(m).k,0)
+  }
+  assert.equal(action(m).chamber,0)
+})
+
+test('lethal hit lands at contact, winner recovers and loser settles',()=>{
+  const f=fighter(),m=motion(f.x)
+  for(;f.age<=15;f.age++)animate(m,f,1,f.age,false)
+  assert.equal(action(m).k,1)
+  f.age=15
+  for(let i=0;i<10;i++)animate(m,f,1,16+i,true)
+  assert.equal(action(m).k,0)
+  f.hp=0;f.move=''
+  for(let i=0;i<15;i++)animate(m,f,1,26+i,true)
+  assert.ok(action(m).fall>0&&action(m).fall<1)
+  for(let i=0;i<24;i++)animate(m,f,1,41+i,true)
+  assert.equal(action(m).fall,1)
+})
+
+test('scarf links keep their lengths during sudden reversals',()=>{
+  const f=fighter(),m=motion(f.x)
+  for(let i=0;i<250;i++){
+    f.x+=i%60<30?5:-5
+    animate(m,f,-1,i,false)
+    for(const [index,nodes] of m.cloth.entries()){
+      for(let j=1;j<=segments;j++){
+        const a=nodes[j-1]!,b=nodes[j]!
+        assert.ok(Math.abs(Math.hypot(a.x-b.x,a.y-b.y)-(index?6.35:7.7))<1e-6)
+      }
+    }
+  }
+})
+
+test('rear boot stays planted while the lead foot advances and reverses',()=>{
+  const f={...fighter(),move:'',walk:1},m=motion(f.x)
+  for(const dx of [4,4,4,4,-4,-4,-4,-4]){
+    const before=f.x+footwork(m,false).slide
+    f.x+=dx
+    animate(m,f,1,1,false)
+    const foot=footwork(m,false)
+    assert.equal(foot.lift,0)
+    assert.ok(Math.abs(f.x+foot.slide-before)<1e-6)
+  }
+  for(let i=0;i<80;i++){
+    f.x+=3
+    animate(m,f,1,i,false)
+    assert.equal(footwork(m,true).lift*footwork(m,false).lift,0)
+  }
+})
+
+test('hit starts at the head and settles after the chest follows',()=>{
+  const f={...fighter(),move:'',stun:21},m=motion(f.x)
+  animate(m,f,1,0,false)
+  assert.ok(m.impact>m.recoil)
+  const first=m.recoil
+  f.stun--
+  animate(m,f,1,1,false)
+  assert.ok(m.recoil>first)
+  for(let i=0;i<50;i++)animate(m,f,1,i,false)
+  assert.ok(m.recoil<.001)
+})
+
+test('shuffle leads with the destination foot and stays low in both directions',()=>{
+  for(const facing of [1,-1]){
+    for(const direction of [1,-1]){
+      const f={...fighter(),move:'',walk:1},m=motion(f.x)
+      for(let tick=1;tick<=40;tick++){
+        f.x+=4.6*direction*facing
+        animate(m,f,facing,tick,false)
+        const lead=footwork(m,direction===1),trail=footwork(m,direction!==1)
+        if(tick===2){
+          assert.ok(lead.slide*direction>0&&lead.lift>0)
+          assert.equal(trail.lift,0)
+        }
+        for(const boot of [lead,trail]){
+          assert.ok(boot.lift>=0&&boot.lift<=5)
+          assert.ok(Math.abs(boot.roll)<.04)
+        }
+        assert.ok(Math.abs(m.weightShift)<.7)
+      }
+      f.walk=0
+      for(let i=0;i<8;i++)animate(m,f,facing,i,false)
+      for(const front of [true,false]){
+        const boot=footwork(m,front)
+        assert.equal(Math.abs(boot.slide)+boot.lift,0)
+      }
+    }
+  }
+})
+
+test('short pause does not snap the planted rear foot on restart',()=>{
+  const f={...fighter(),move:'',walk:1},m=motion(f.x)
+  for(let tick=0;tick<4;tick++){
+    f.x+=4
+    animate(m,f,1,tick,false)
+  }
+  f.walk=0
+  for(let tick=4;tick<9;tick++)animate(m,f,1,tick,false)
+  const planted=f.x+footwork(m,false).slide
+  f.walk=1;f.x+=4
+  animate(m,f,1,9,false)
+  assert.ok(Math.abs(f.x+footwork(m,false).slide-planted)<1e-6)
+})

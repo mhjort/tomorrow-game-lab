@@ -1,0 +1,36 @@
+{
+  "palette": {
+    "primary": "#ed3144",
+    "secondary": "#39e2dc",
+    "accent": "#ffe6aa",
+    "dark": "#180f21",
+    "sky": "#ff8555"
+  },
+  "background": "#180f21",
+  "fog": {
+    "color": "#9ad1f5",
+    "near": 30,
+    "far": 120
+  },
+  "sun": {
+    "color": "#fff4e0",
+    "intensity": 3,
+    "elevation": 50,
+    "azimuth": 35,
+    "shadows": true
+  },
+  "ambient": {
+    "color": "#bcd7ff",
+    "ground": "#3a5a40",
+    "intensity": 0.8
+  },
+  "materials": {
+    "roughness": 0.7,
+    "metalness": 0
+  },
+  "camera": {
+    "fov": 50
+  },
+  "toneMapping": "ACES",
+  "exposure": 1
+}

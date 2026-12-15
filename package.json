@@ -13,7 +13,8 @@
     "release:minigolf": "pnpm --filter minigolf run release",
     "release:snowplough": "pnpm --filter snowplough run release",
     "release:blossomswing": "pnpm --filter blossomswing run release",
-    "site": "pnpm release:minigolf && pnpm release:snowplough && pnpm release:blossomswing && node lab/build-site.ts"
+    "release:ember": "pnpm --filter ember run release",
+    "site": "pnpm release:minigolf && pnpm release:snowplough && pnpm release:blossomswing && pnpm release:ember && node lab/build-site.ts"
   },
   "packageManager": "pnpm@12.16.1",
   "devDependencies": {

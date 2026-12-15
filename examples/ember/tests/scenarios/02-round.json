@@ -1,0 +1,1 @@
+{"name":"round","steps":[{"script":"bots/round.ts","args":{}},{"assert":"state.phase === 'Victory'"},{"screenshot":"end"},{"key":"KeyR","steps":1},{"key":"KeyA","steps":10},{"step":1800},{"assert":"state.phase === 'Defeat'"}]}

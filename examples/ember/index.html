@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Ember Temple</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0811; display:grid;place-items:center; font-family: system-ui, sans-serif; }
+      canvas { display: block; width:min(100vw,177.7778vh)!important;height:auto!important;aspect-ratio:16/9; touch-action: none; }
+      #stage { position:relative; font-size:min(1vw,1.77778vh) }
+      #modes { position:absolute; z-index:1; right:3%; bottom:2.55%; display:flex; border:1px solid #d59d60; background:#140d1b; padding:.2em }
+      button { cursor:pointer; padding:.32em .74em; border:none; font:bold 1.4em Georgia,serif; color:#ffe5b5; background:transparent }
+      button:hover { background:#613040 }
+      button[aria-pressed=true] { background:#ffd890; color:#241221 }
+      button:focus-visible { outline:2px solid white }
+    </style>
+  </head>
+  <body>
+    <main id="stage">
+      <div id="modes" role="group" aria-label="Graphics mode">
+        <button id="flat" title="Painted 2D (V)">2D</button>
+        <button id="depth" title="Perspective 3D (V)">3D</button>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

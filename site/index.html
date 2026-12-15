@@ -71,11 +71,19 @@
             <span class="play">Play →</span>
           </div>
         </a>
+        <a class="card" href="./ember/">
+          <img src="./ember.jpg" alt="Ren lands a kick against Sora in a lantern-lit temple at sunset" width="640" height="360" />
+          <div>
+            <h2>Ember Temple</h2>
+            <p>Duel Sora at sunset. Move with A/D, punch with J, kick with K and guard with L. Press V to switch between painted 2D and 3D mid-fight.</p>
+            <span class="play">Play →</span>
+          </div>
+        </a>
       </div>
 
       <section>
         <h2>How they were made</h2>
-        <p>Each game starts from a reference: a key-art image, or a short gameplay video that the agent generates itself
+        <p>The first three games start from a reference: a key-art image, or a short gameplay video that the agent generates itself
           from words. The agent reads it into an art bible (palette, light, camera, shapes) and an inventory of every
           prop and character, then builds the game to look like it. Judge agents compare screenshots with the reference
           until they pass.</p>
@@ -112,6 +120,17 @@
             Blender; the hill, tree and orchard are Blender scripts. The judges took 10 rounds to pass it on looks
             (visual score 5.3 → 7.1). All generated media: $1.38.</p>
           <details><summary>The video prompt the agent wrote</summary><blockquote>A small child in a yellow raincoat swings on a long rope swing hanging from the big low branch of a huge old tree on a grassy hilltop, pumping higher and higher; at the top of each swing a gust of pink petals blows out over the valley and the bare orchard trees on the slopes below burst into pink and white blossom, one row after another. Original cosy 3D arcade game, low-poly flat-shaded toy look, rounded simple shapes, soft spring morning light, pastel green rolling hills, a small round blue pond at the bottom of the valley, a few soft white clouds. Side-on camera at the height of the swing seat, showing the whole swing arc, the tree trunk on one side and the valley spreading out behind and below. Real in-engine gameplay footage, one continuous take, no cuts, the player is clearly controlling the child on the swing. Absolutely no text, no letters, no numbers, no HUD, no interface on screen.</blockquote></details>
+        </article>
+
+        <article class="made">
+          <h3>Ember Temple</h3>
+          <div class="pair">
+            <figure><img src="./ember-2d.jpg" alt="Ren and Sora face off in silhouette against the setting sun" width="640" height="360" loading="lazy" /><figcaption>Painted 2D</figcaption></figure>
+            <figure><img src="./ember.jpg" alt="Ren and Sora fighting in 3D" width="640" height="360" loading="lazy" /><figcaption>Real-time 3D</figcaption></figure>
+          </div>
+          <p>Built with GPT 6.3 Astra. Both views share the same combat logic, so a switch mid-kick preserves the timing and score.
+            The 3D fighters use a Blender-only approach to rigging and export. Blender scripts fit skeletons to Tripo meshes
+            generated via Runware, and the game animates the fighters and their clothing in real time.</p>
         </article>
       </section>
 

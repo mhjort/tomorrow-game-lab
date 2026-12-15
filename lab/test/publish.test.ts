@@ -79,7 +79,7 @@ test('release: optimized build plays on both backends and loads assets in parall
 test('site: landing page + every example assembled for GitHub Pages', { timeout: 180000 }, () => {
   assert.ok(existsSync(join(DIST, 'index.html')), 'run the release test first');
   // the site lists every example; the release test above only builds minigolf
-  for (const name of ['snowplough', 'blossomswing']) {
+  for (const name of ['snowplough', 'blossomswing', 'ember']) {
     const rel = run('pnpm', ['--filter', name, 'run', 'release'], { cwd: ROOT });
     assert.equal(rel.status, 0, rel.stdout.slice(-2000) + rel.stderr.slice(-2000));
   }
@@ -95,7 +95,11 @@ test('site: landing page + every example assembled for GitHub Pages', { timeout:
   assert.match(index, /href="\.\/blossomswing\/"/);
   assert.ok(existsSync(join(ROOT, '_site/blossomswing.jpg')));
   assert.ok(existsSync(join(ROOT, '_site/blossomswing/index.html')));
-  // "How they were made": each game's reference next to it (build-site fails on a missing src/poster)
+  assert.match(index, /href="\.\/ember\/"/);
+  for (const file of ['index.html', 'models/ren.glb', 'models/sora.glb']) {
+    assert.ok(existsSync(join(ROOT, '_site/ember', file)), file);
+  }
+  // The other demos pair each game with its reference.
   for (const name of ['minigolf', 'snowplough', 'blossomswing']) assert.match(index, new RegExp(`src="\\./${name}-ref\\.jpg"|poster="\\./${name}-ref\\.jpg"`));
   for (const name of ['snowplough', 'blossomswing']) assert.ok(existsSync(join(ROOT, `_site/media/${name}-gameplay.mp4`)));
 });

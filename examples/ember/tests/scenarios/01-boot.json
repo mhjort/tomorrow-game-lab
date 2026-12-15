@@ -1,0 +1,1 @@
+{"name":"duel","steps":[{"step":1},{"screenshot":"overview"},{"key":"KeyD","steps":40},{"assert":"state.player.x > 590 && state.cpu.hp === 100"},{"key":"KeyK","steps":16},{"screenshot":"kick"},{"assert":"state.cpu.hp === 82"},{"key":"KeyL","steps":75},{"assert":"state.player.hp === 100"},{"key":"KeyR","steps":1},{"assert":"state.phase === 'ready'"}]}

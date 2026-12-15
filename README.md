@@ -2,7 +2,7 @@
 
 [![Test](https://github.com/mhjort/tomorrow-game-lab/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/mhjort/tomorrow-game-lab/actions/workflows/test.yml)
 
-**▶ Play the examples: [Island Putt (3D minigolf)](https://mhjort.github.io/tomorrow-game-lab/minigolf/) · [Little Plough (snowplough, built from a gameplay video)](https://mhjort.github.io/tomorrow-game-lab/snowplough/) · [Blossom Swing (swing timing, built from a gameplay video)](https://mhjort.github.io/tomorrow-game-lab/blossomswing/)** · [all examples](https://mhjort.github.io/tomorrow-game-lab/)
+**▶ Play the examples: [Island Putt (3D minigolf)](https://mhjort.github.io/tomorrow-game-lab/minigolf/) · [Little Plough (snowplough, built from a gameplay video)](https://mhjort.github.io/tomorrow-game-lab/snowplough/) · [Blossom Swing (swing timing, built from a gameplay video)](https://mhjort.github.io/tomorrow-game-lab/blossomswing/) · [Ember Temple (2D/3D ninja duel)](https://mhjort.github.io/tomorrow-game-lab/ember/)** · [all examples](https://mhjort.github.io/tomorrow-game-lab/)
 
 Lightweight agent skills for building **web games** from a prompt or from key art. There are nine skills, one stack, and no engine zoo.
 
@@ -82,6 +82,7 @@ examples/snowplough/    video-first proof: "Little Plough", built from a generat
                         plough (wheels roll and steer) + rigged villager models, scripted village, deformable snow, music; no physics engine)
 examples/blossomswing/  video-first: "Blossom Swing", a swing-timing game (generated child rigged with seated clips,
                         scripted hill, tree and instanced orchard; judged over 10 rounds to pass the visual bar)
+examples/ember/         Ember Temple, a ninja duel with live switching between painted 2D and 3D
 lab/fixtures/keyart/    original key art fixtures (rendered by Blender: minigolf.png + minigolf.mp4)
 lab/validate-skills.ts  skill format + conventions + template/example drift check
 lab/test/               node:test suites for every script (frames, palette, Blender→GLB, playtest, aggregator)
@@ -101,10 +102,12 @@ lab/eval/permissions.ts scoped allowlists for the unattended eval agents (no per
 | `pnpm keyart` | re-render the key-art fixtures in Blender |
 | `pnpm release:minigolf` | optimized release build of minigolf (`examples/minigolf/dist`) |
 | `pnpm --filter minigolf release --precompress` | same, plus `.br`/`.gz` siblings for brotli-capable hosts (not GitHub Pages) |
-| `pnpm site` | release builds + assemble the Pages site in `_site/` (landing page + `/minigolf/` + `/snowplough/` + `/blossomswing/`) |
+| `pnpm site` | release builds + assemble the Pages site in `_site/` (landing page + `/minigolf/` + `/snowplough/` + `/blossomswing/` + `/ember/`) |
 | `pnpm eval --input image\|video\|both [--model opus] [--budget 25]` | expensive agent E2E eval; results → `lab/eval/results/`, `lab/eval/history.md` |
 | `cd examples/minigolf && pnpm assets && pnpm dev` | rebuild minigolf GLBs, play it |
 | `cd examples/snowplough && pnpm assets && pnpm dev` | rebuild the snowplough GLBs (village, imported plough, rigged villager), play it |
+| `pnpm --filter ember dev` | play [Ember Temple](examples/ember/), built with GPT 6.3 Astra. Press V to switch graphics modes. |
+| `pnpm --filter ember assets` | Blender-only rigging and export from the included Tripo meshes. No Runware key needed. |
 | `cd examples/blossomswing && pnpm assets && pnpm dev` | rebuild the Blossom Swing GLBs (world, orchard, rigged child), play it |
 
 **Development loop:**

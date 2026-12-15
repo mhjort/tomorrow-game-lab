@@ -1,0 +1,124 @@
+{
+  "ren": {
+    "bytes": 5337315,
+    "candidates": [
+      ".lab/media/ren/0.png"
+    ],
+    "cost": 0.05084,
+    "file": "design/reference/ren.png",
+    "hash": "6f3c584bc2961651",
+    "kind": "images",
+    "model": "google:nano-banana@2.1",
+    "picked": 0,
+    "post": "1276038d4f4fdbe1",
+    "provider": "runware",
+    "seed": 1602847560,
+    "seeds": [
+      1602847560
+    ]
+  },
+  "ren-body": {
+    "bytes": 3658588,
+    "candidates": [
+      ".lab/media/ren-body/0.glb"
+    ],
+    "cost": 0.3,
+    "file": "assets/generated/ren-body.glb",
+    "hash": "638dda0d76002d28",
+    "kind": "models",
+    "model": "tripo:v3.1@0",
+    "picked": 0,
+    "post": "bb045ab46d4bebfa",
+    "provider": "runware",
+    "seed": 9238822,
+    "seeds": [
+      9238822
+    ],
+    "sheet": ".lab/media/ren-body.png",
+    "size": [
+      0.214,
+      0.947,
+      1
+    ],
+    "tris": 19924
+  },
+  "ren-rig": {
+    "bytes": 3231959,
+    "candidates": [
+      ".lab/media/ren-rig/0.png"
+    ],
+    "cost": 0.05232,
+    "file": "design/reference/ren-rig.png",
+    "hash": "bbf4dedc464fa329",
+    "kind": "images",
+    "model": "google:nano-banana@2.1",
+    "picked": 0,
+    "post": "1276038d4f4fdbe1",
+    "provider": "runware",
+    "seed": 1794677537,
+    "seeds": [
+      1794677537
+    ]
+  },
+  "sora": {
+    "bytes": 5168917,
+    "candidates": [
+      ".lab/media/sora/0.png"
+    ],
+    "cost": 0.05247,
+    "file": "design/reference/sora.png",
+    "hash": "b3505aacd324f6ff",
+    "kind": "images",
+    "model": "google:nano-banana@2.1",
+    "picked": 0,
+    "post": "1276038d4f4fdbe1",
+    "provider": "runware",
+    "seed": 59428518,
+    "seeds": [
+      59428518
+    ]
+  },
+  "sora-body": {
+    "bytes": 3547028,
+    "candidates": [
+      ".lab/media/sora-body/0.glb"
+    ],
+    "cost": 0.3,
+    "file": "assets/generated/sora-body.glb",
+    "hash": "8b4546466b97d560",
+    "kind": "models",
+    "model": "tripo:v3.1@0",
+    "picked": 0,
+    "post": "bb045ab46d4bebfa",
+    "provider": "runware",
+    "seed": 8243729,
+    "seeds": [
+      8243729
+    ],
+    "sheet": ".lab/media/sora-body.png",
+    "size": [
+      0.204,
+      0.92,
+      1
+    ],
+    "tris": 19944
+  },
+  "sora-rig": {
+    "bytes": 4319286,
+    "candidates": [
+      ".lab/media/sora-rig/0.png"
+    ],
+    "cost": 0.05232,
+    "file": "design/reference/sora-rig.png",
+    "hash": "36e9d9a22773ba42",
+    "kind": "images",
+    "model": "google:nano-banana@2.1",
+    "picked": 0,
+    "post": "1276038d4f4fdbe1",
+    "provider": "runware",
+    "seed": 824649405,
+    "seeds": [
+      824649405
+    ]
+  }
+}

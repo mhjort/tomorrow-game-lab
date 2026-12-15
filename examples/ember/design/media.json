@@ -1,0 +1,52 @@
+{
+  "provider": "runware",
+  "images": {
+    "ren": {
+      "dir": "design/reference",
+      "width": 1792,
+      "height": 2400,
+      "out": "png",
+      "prompt": "One original full-body AAA fighting game character art reference, a photoreal cinematic next-gen game engine render of REN, mature Japanese male shinobi, powerful compact athletic build, broad shoulders and strong legs, human proportions. Single subject fully visible from crown to both boot soles, filling 89 percent of a vertical frame. Three-quarter view facing the viewer's RIGHT in grounded unarmed fighting stance, knees flexed, staggered fists in a relaxed boxing guard clear of face and chest. Tight black woven hood, slim crimson cloth forehead band, intense natural dark brown eyes with visible skin pores, black pleated cloth half mask over nose and jaw. Signature deep vermilion red scarf around neck with two uneven windblown tails flowing LEFT behind shoulder. Layered black lacquered samurai shoulder lamellae with fine antique gold rims, hand-laced red silk cord, charcoal crossed textile tunic, bronze diamond belt buckle, split hip panels, black leather gloves, segmented dark forearm and shin guards, black wrapped tabi boots. Fine lived-in scratches, stitching, cloth tension at joints, premium physically based materials. Clean muted smoky warm charcoal studio background, soft floor contact shadow, warm amber sunset rim outlining silhouette, neutral soft key light reveals detail in blacks. Sharp high resolution 85mm studio lens, level camera. No scenery, no weapons, no glowing effects, no writing or watermark, no UI, no collage."
+    },
+    "sora": {
+      "dir": "design/reference",
+      "reference": [
+        "design/reference/ren.png"
+      ],
+      "width": 1792,
+      "height": 2400,
+      "out": "png",
+      "prompt": "Create a companion AAA character render of SORA, a DIFFERENT original adult Japanese male shinobi from the same world. Match reference studio lighting, neutral smoky background, photoreal detail, head-to-sole scale, shadow and framing. One subject only. Reverse direction: Sora faces the viewer's LEFT in a three-quarter unarmed guard, feet staggered, poised on bent knees with his raised hands clear of his eyes. Show both boots and entire hood. Distinct lean rangy athletic physique, sharp narrow dark eyes and arched brows framed in a fitted midnight indigo cloth hood, slim turquoise forehead band and folded black half mask. Signature saturated turquoise silk scarf tied high with two tapered tails streaming to the RIGHT. No red or gold anywhere on clothing. Streamlined asymmetrical overlapping blue-black lacquer shoulder plates with brushed silver edges and subtle engraved wave lines, teal diagonal silk binding across a midnight woven wrap jacket, silver hexagonal belt clasp, short split coat panels, articulated leather gauntlets, close fitted shin armor, wrapped black tabi boots. Fine braided cords, seams, individual woven fibers, subtle patina, skin pores, physically realistic fabrics, sophisticated cinematic game studio finish. No props, no weapons, no text, no watermark, no interface, no collage."
+    },
+    "ren-rig": {
+      "dir": "design/reference",
+      "reference": [
+        "design/reference/ren.png"
+      ],
+      "width": 2048,
+      "height": 2048,
+      "out": "png",
+      "prompt": "Prepare this exact photoreal ninja as a full body 3D modeling reference. Single symmetrical straight front orthographic T POSE, facing directly at camera. Both arms fully extended perfectly horizontal out to sides at shoulder height with elbows straight and fists closed. Legs straight, feet shoulder width apart, clear white space between legs. Keep both hands and both feet entirely inside frame. Preserve the exact head, eyes, hood, costume, armor, materials, colors and athletic build. Scarf wrapped tightly around neck ONLY, remove all flying scarf tails. No loose ends. Keep the tunic short at hips so legs can move separately. Detailed realistic physically based textures. Neutral even studio light. Pure solid white background without shadows. One person only, no props, no text."
+    },
+    "sora-rig": {
+      "dir": "design/reference",
+      "reference": [
+        "design/reference/sora.png"
+      ],
+      "width": 2048,
+      "height": 2048,
+      "out": "png",
+      "prompt": "Prepare this exact photoreal ninja as a full body 3D modeling reference. Single symmetrical straight front orthographic T POSE, facing directly at camera. Both arms fully extended perfectly horizontal out to sides at shoulder height with elbows straight and fists closed. Legs straight, feet shoulder width apart, clear white space between legs. Keep both hands and both feet entirely inside frame. Preserve the exact head, eyes, hood, costume, armor, materials, colors and athletic build. Scarf wrapped tightly around neck ONLY, remove all flying scarf tails. No loose ends. Keep the tunic short at hips so legs can move separately. Detailed realistic physically based textures. Neutral even studio light. Pure solid white background without shadows. One person only, no props, no text."
+    }
+  },
+  "models": {
+    "ren-body": {
+      "image": "design/reference/ren-rig.png",
+      "faceLimit": 20000
+    },
+    "sora-body": {
+      "image": "design/reference/sora-rig.png",
+      "faceLimit": 20000
+    }
+  }
+}

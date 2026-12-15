@@ -1,0 +1,103 @@
+import type {Fighter} from './main.ts'
+
+export const segments=20
+const stepDistance=46
+const clamp=(x:number)=>Math.min(1,Math.max(0,x))
+function smooth(x:number){
+  const u=clamp(x)
+  return u*u*(3-2*u)
+}
+export function motion(x:number){
+  return {x,guard:0,walk:0,travel:0,fall:0,age:0,phase:.5,weightShift:0,sway:0,impact:0,stun:0,move:'',weight:0,recoil:0,
+    cloth:[0,1].map(tail=>Array.from({length:segments+1},(_,i)=>({
+      x:-i*(tail?5.8:7.4),y:-i*(tail?2.4:.9),angle:tail?-.42:-.16,velocity:0
+    })))}
+}
+export type Motion=ReturnType<typeof motion>
+
+// A damped hinge at each link transmits neck movement down the silk.
+// Integrate on simulation ticks so pausing and camera switches preserve the pose.
+export function animate(m:Motion,f:Fighter,d:number,time:number,finished:boolean){
+  const dx=(f.x-m.x)*d
+  m.x=f.x
+  m.guard+=Math.max(-.25,Math.min(.33,Number(f.guard)-m.guard))
+  const walking=!!f.walk&&!finished&&Math.abs(dx)>.01&&!f.stun
+  if(walking){
+    // Start by moving the foot nearest the destination. Preserve the
+    // support foot on reversals and ramp in the lift over the first step.
+    if(!m.walk)m.phase=dx>0?1.5:.5
+    else if(m.walk<1){
+      // Resume at the supporting foot's actual position after a short pause.
+      const support=Math.floor(m.phase)
+      m.phase=support+.5+(m.phase-support-.5)*smooth(m.walk)
+    }
+    m.phase=(m.phase+dx/stepDistance+2)%2
+    m.travel=Math.min(stepDistance/2,m.travel+Math.abs(dx))
+    m.walk=1
+  }else{
+    m.walk=Math.max(0,m.walk-.125)
+    if(!m.walk)m.travel=0
+  }
+  // Lean into travel while keeping the shoulders quiet over the feet.
+  const transfer=walking?clamp(Math.abs(dx)/4.6)*Math.sign(dx)*.46+.12*Math.cos(m.phase*Math.PI):0
+  m.sway=.48*m.sway+.13*(transfer-m.weightShift)
+  m.weightShift+=m.sway
+  if(f.stun>m.stun)m.impact=f.stun>14?1:.7
+  m.stun=f.stun
+  m.recoil+=.52*(m.impact-m.recoil)
+  m.impact*=.84
+  if(!f.hp)m.fall=Math.min(36,m.fall+1)
+  if(f.move&&f.hp&&!f.stun&&!finished){
+    m.age=f.age;m.move=f.move;m.weight=1
+  }else if(m.move){
+    // Fade the interrupted pose without jumping ahead to the contact frame.
+    m.weight=Math.max(0,m.weight-.16)
+    if(!m.weight)m.move=''
+  }
+  const {j,k}=action(m)
+  const impulse=Math.max(-.9,Math.min(.6,dx*.076))+.22*j+.34*k-.32*m.recoil
+  for(const [tail,nodes] of m.cloth.entries()){
+    const length=tail?6.35:7.7
+    const base=tail?-.47:-.14
+    nodes[0]!.angle=base+impulse
+    for(let i=1;i<=segments;i++){
+      const n=nodes[i]!,p=nodes[i-1]!
+      const flutter=Math.sin(time*.099-i*.36+tail*.9+d)*.47
+      const target=.56*p.angle+.44*(base+flutter+.39*impulse)
+      n.velocity=.66*n.velocity+.18*(target-n.angle)
+      n.angle+=n.velocity
+      n.x=p.x-length*Math.cos(n.angle)
+      n.y=p.y+length*Math.sin(n.angle)
+    }
+  }
+}
+
+export function action(m:Motion){
+  const age=m.age
+  const kick=m.move==='kick',jab=m.move==='jab'
+  const k=kick?smooth((age-10)/5)*(1-smooth((age-17)/8)):0
+  const j=jab?smooth((age-2)/5)*(1-smooth((age-8)/11)):0
+  const chamber=kick?smooth((age-2)/9)*(1-smooth((age-21)/12)):0
+  const wind=kick?Math.sin(Math.PI*clamp(age/12)):jab?Math.sin(Math.PI*clamp(age/5)):0
+  const fall=smooth((m.fall-3)/23)
+  const w=m.weight
+  return {k:k*w,j:j*w,chamber:chamber*w,wind:wind*w,fall}
+}
+
+// The support foot cancels the fighter's travel. Interpolate the swinging
+// foot in arena space so its speed reaches zero before taking weight.
+export function footwork(m:Motion,front:boolean){
+  const phase=(m.phase+(front?0:1))%2
+  const support=phase<1
+  const t=phase%1
+  // Ease only the ends of the swing to avoid a fast flick through mid-step.
+  const ramp=.2
+  const edge=Math.min(t,1-t)
+  const distance=(edge<ramp?edge*edge/(2*ramp):edge-ramp/2)/(1-ramp)
+  const progress=t<.5?distance:1-distance
+  const slide=stepDistance*(support ? .5-t : 2*progress-t-.5)
+  const arc=support?0:Math.sin(Math.PI*t)**2
+  const weight=smooth(m.walk)
+  const lift=arc*weight*smooth(m.travel/(stepDistance*.4))
+  return {slide:slide*weight,lift:lift*(front?5:3.5),roll:lift*Math.cos(Math.PI*t)*.075}
+}
