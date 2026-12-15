@@ -2,7 +2,7 @@
 One side-view duel against the CPU. Move with A/D or arrows. J punches quickly, K kicks farther, L guards. Hold to repeat. Reduce enemy health to zero. R resets. No roster, combos or progression.
 The test API accepts {type:"down"|"up",code:KeyboardEvent.code} and {type:"reset"}. State exposes player and cpu x, hp, guard, stun, move and timing, plus phase.
 
-Graphics default to painted 2D. Click the 2D or 3D buttons or press V to switch in place. The browser remembers the choice. The test state includes graphics. Tests always start in 2D.
+Graphics default to real-time 3D. Click the 2D or 3D buttons or press V to switch in place. The browser remembers the choice. The test state includes graphics. Tests always start in 3D.
 
 The [3D fighter references](art-bible.md#3d-fighter-targets) set the final character quality goal. Keep the painted 2D mode independent.
 

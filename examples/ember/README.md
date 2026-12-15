@@ -1,6 +1,6 @@
 # Ember Temple
 
-A single-player ninja duel built with GPT 6.3 Astra. Switch between painted 2D and real-time 3D during the same round.
+A single-player ninja duel built with GPT 6.3 Astra. The game opens in 3D by default. Switch to painted 2D mid-round and the browser remembers your choice.
 
 From the repository root, run `pnpm install` and `pnpm --filter ember dev`. Open the URL printed by Vite.
 

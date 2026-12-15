@@ -1,5 +1,5 @@
 {"name":"graphics","steps":[
-  {"key":"KeyV","steps":1},{"assert":"state.graphics === '3D' && state.phase === 'ready'"},{"step":90},{"screenshot":"temple"},
+  {"step":1},{"assert":"state.graphics === '3D' && state.phase === 'ready'"},{"step":90},{"screenshot":"temple"},
   {"key":"KeyD","steps":10,"release":false},{"screenshot":"advance"},{"step":30},{"keyUp":["KeyD"]},{"key":"KeyK","steps":11},{"screenshot":"chamber"},{"step":5},{"screenshot":"kick"},
   {"key":"KeyV","steps":1},{"assert":"state.graphics === '2D' && state.cpu.hp === 82 && state.phase === 'fight'"},
   {"key":"KeyV","steps":1},{"assert":"state.graphics === '3D' && state.cpu.hp === 82"},

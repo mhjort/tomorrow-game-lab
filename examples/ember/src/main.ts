@@ -13,7 +13,7 @@ import {TEST_MODE} from './engine/renderer.ts'
 
 const flat=document.querySelector<HTMLButtonElement>('#flat')!
 const depth=document.querySelector<HTMLButtonElement>('#depth')!
-let mode3D=false
+let mode3D=true
 function choose(useDepth:boolean,save=true){
   mode3D=useDepth
   flat.setAttribute('aria-pressed',String(!useDepth))
@@ -22,11 +22,10 @@ function choose(useDepth:boolean,save=true){
     try{localStorage.setItem('ember.graphics',useDepth?'3d':'2d')}catch{ /* Private browsing */ }
   }
 }
-let saved=false
 if(!TEST_MODE){
-  try{saved=localStorage.getItem('ember.graphics')==='3d'}catch{ /* Storage unavailable */ }
+  try{mode3D=localStorage.getItem('ember.graphics')!=='2d'}catch{ /* Storage unavailable */ }
 }
-choose(saved,false)
+choose(mode3D,false)
 flat.onclick=()=>choose(false)
 depth.onclick=()=>choose(true)
 
