@@ -37,6 +37,8 @@ Splash art, icons, sound effects, music, gameplay videos and generated 3D models
    export RUNWARE_API_KEY=...   # e.g. in ~/.zshrc; never commit it
    ```
 
+   Or, in this repo, put it in a gitignored `.env` at the root (`cp .env.example .env`). `pnpm media` in `examples/*` reads it. A key already exported in the shell takes precedence.
+
 The `make-web-game` environment check (`scripts/check-env.ts`) reports whether the key is set, without printing it.
 
 ## Skills

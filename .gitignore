@@ -6,3 +6,6 @@ lab/.tmp/
 __pycache__/
 .DS_Store
 _site/
+.env
+.env.*
+!.env.example
