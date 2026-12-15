@@ -25,18 +25,39 @@ for(const [name,side] of [['ren',1],['sora',-1]] as const){
       if(o instanceof T.SkinnedMesh && o.material instanceof T.MeshStandardMaterial && o.material.map)skins.push(o)
     })
     assert.ok(skins.length)
+    const head=scene.getObjectByName('head')
+    assert.ok(head)
     const surfaces=skins.map(mesh=>{
       const index=mesh.geometry.getIndex()
       assert.ok(index)
       const points=Array.from({length:mesh.geometry.getAttribute('position').count},()=>new T.Vector3())
-      return {mesh,index,points}
+      // Decode in the bind pose before the first tick. Track both the
+      // lower mask and the nose independently of world-space breathing.
+      const bind=mesh.skeleton.bones[0]!.matrixWorld.clone()
+        .multiply(mesh.skeleton.boneInverses[0]!).multiply(mesh.bindMatrix)
+      const mask=new Map<number,T.Vector3>()
+      const position=mesh.geometry.getAttribute('position')
+      for(let i=0;i<position.count;i++){
+        const p=new T.Vector3().fromBufferAttribute(position,i).applyMatrix4(bind)
+        if(Math.abs(p.x)<.065 && p.z>.12 && p.y>1.572 && p.y<1.705)mask.set(i,p)
+      }
+      assert.ok([...mask.values()].some(p=>p.y<1.60),'sample the chin')
+      assert.ok([...mask.values()].some(p=>p.y>1.66),'sample the nose')
+      return {mesh,index,points,mask}
     })
     // One breathing cycle. Healthy idle edges peak at 62 world units on
     // these 348-unit fighters. A wrapped hood vertex stretched one to 348.
+    const origin=new T.Vector3(),offset=new T.Vector3()
     for(let tick=0;tick<=100;tick++){
       pose(fighter,tick,434,idle,tick===0)
-      for(const {mesh,index,points} of surfaces){
+      head.getWorldPosition(origin)
+      for(const {mesh,index,points,mask} of surfaces){
         for(const [i,p] of points.entries())mesh.getVertexPosition(i,p).applyMatrix4(mesh.matrixWorld)
+        for(const [i,start] of mask){
+          offset.subVectors(points[i]!,origin)
+          if(!tick)start.copy(offset)
+          assert.ok(start.distanceTo(offset)<.01, `${name} mask drift at tick ${tick}, vertex ${i}`)
+        }
         for(let i=0;i<index.count;i++){
           const a=index.getX(i),b=index.getX(i%3===2?i-2:i+1)
           const lengthSq=points[a]!.distanceToSquared(points[b]!)

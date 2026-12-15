@@ -88,7 +88,7 @@ def build(script, forward):
     # identical weights at UV splits so seams stay closed as the joints bend.
     groups = body.vertex_groups
     for vert in body.data.vertices:
-        x, _, z = (body.matrix_world @ vert.co) / h
+        x, depth, z = (body.matrix_world @ vert.co) / h
         side = '.L' if x > 0 else '.R'
         x = abs(x)
         if z > .62 and x > .093:
@@ -101,7 +101,10 @@ def build(script, forward):
             else:
                 a,b,t = 'forearm'+side,'hand'+side,smooth(x,.375,.412)
         elif z > .787:
-            a,b,t = 'chest','head',smooth(z,.815,.874)
+            # The forward edge of the mask reaches below the neck pivot.
+            # Bind the chin to the skull and leave the collar on the chest.
+            jaw = smooth(-depth,.035,.065)*smooth(x,.066,.042)
+            a,b,t = 'chest','head',smooth(z,.815,.874-.020*jaw)
         elif z > .56:
             a,b,t = 'hips','chest',smooth(z,.597,.734)
         elif z > .36:

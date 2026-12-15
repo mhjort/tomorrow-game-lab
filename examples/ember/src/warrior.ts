@@ -102,13 +102,14 @@ export function warrior(parent:Parent,d:number,shadow:T.Material,model:Parent){
     root.rotation.z=0
     const lunge=blend(22*j+15*k-11*wind-7*chamber-8*hit+shift*5+beat*2,0)
     model.position.set(lunge,hip-size*.516,shift*5-9*chamber)
-    const lean=blend(.16+.22*j-.46*k-.35*hit-.13*wind+.06*g+.018*breath+.055*shift,0)
+    const lean=blend(.16+.22*j-.46*k-.35*hit-.13*wind+.06*g+.008*breath+.055*shift,0)
     const twist=blend(-.32+.32*j+.24*chamber-.16*wind+.12*shift,0)
     const roll=blend(.04*shift+.1*chamber,0)
     const hips=pose('hips',ry(twist).multiply(rz(roll)))
     for(const panel of panels)panel(f.x*d,hip,lunge,twist,chamber+.1*stride,time,reset,fall)
-    const chest=pose('chest',ry(blend(-.83+1.16*j+.035*breath-.17*wind+.2*chamber-.15*shift+.13*hit,0)).multiply(rx(lean)).multiply(rz(blend(.05*shift-.08*j+.11*hit,0))),hips)
-    pose('head',ry(-.57+.17*j-.18*hit).multiply(rx(.15-.32*m.impact+.12*g+.018*breath)),chest)
+    const chest=pose('chest',ry(blend(-.83+1.16*j+.012*breath-.17*wind+.2*chamber-.15*shift+.13*hit,0)).multiply(rx(lean)).multiply(rz(blend(.05*shift-.08*j+.11*hit,0))),hips)
+    // Keep the gaze steady as the chest breathes beneath the neck.
+    pose('head',ry(-.66+.17*j-.18*hit).multiply(rx(.15-.32*m.impact+.12*g)),chest)
     tails.position.set(lunge+Math.sin(lean)*66,hip+size*.321-3,0)
     tails.visible=fall<.87
     tails.scale.setScalar(1-fall)
