@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {action,animate,motion,segments,footwork} from '../src/motion.ts'
 
 function fighter(){
-  return {x:423,hp:100,age:0,walk:0,guard:false,stun:0,move:'kick'}
+  return {x:423,hp:100,age:0,walk:0,jump:0,height:0,guard:false,stun:0,move:'kick'}
 }
 
 test('interrupted preparation never reaches full extension',()=>{
@@ -115,4 +115,19 @@ test('short pause does not snap the planted rear foot on restart',()=>{
   f.walk=1;f.x+=4
   animate(m,f,1,9,false)
   assert.ok(Math.abs(f.x+footwork(m,false).slide-planted)<1e-6)
+})
+
+test('jump kick loads before extending, follows through and returns to guard',()=>{
+  const m=motion(0)
+  m.move='airKick'
+  m.weight=1
+  const pose=(age:number)=>{
+    m.age=age
+    return action(m).air
+  }
+  const load=pose(2),hit=pose(5),follow=pose(8),finish=pose(16)
+  assert.ok(load.shift<0 && load.lean>0 && load.extension===0)
+  assert.ok(hit.shift>0 && hit.lean<0 && hit.extension===1)
+  assert.ok(follow.sweep>hit.sweep && follow.drive<hit.drive && follow.extension===1)
+  assert.ok(Object.values(finish).every(value=>value===0))
 })

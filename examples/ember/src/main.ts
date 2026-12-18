@@ -1,4 +1,4 @@
-import {lifetime} from './impact.ts'
+import {hitStop,lifetime} from './impact.ts'
 import * as T from 'three/webgpu'
 import {createRenderer} from './engine/renderer.ts'
 import {createLoop} from './engine/loop.ts'
@@ -30,18 +30,19 @@ flat.onclick=()=>choose(false)
 depth.onclick=()=>choose(true)
 
 function fighter(x:number){
-  return {x,hp:100,guard:false,stun:0,move:'',age:0,walk:0}
+  return {x,hp:100,guard:false,stun:0,move:'',age:0,walk:0,jump:0,height:0}
 }
 export type Fighter=ReturnType<typeof fighter>
 function initial(){
   return {player:fighter(423),cpu:fighter(857),phase:'ready',time:0,clock:0,
-    freeze:0,fx:0,hitSeed:0,direction:1,heavy:false,hitX:0,hitY:0,blocked:false}
+    airContact:false,airImpact:false,freeze:0,fx:0,hitSeed:0,direction:1,heavy:false,hitX:0,hitY:0,blocked:false}
 }
 export type State=ReturnType<typeof initial>
 export type Action={type:'down'|'up',code:string}|{type:'reset'}
 let s=initial()
 let renMotion=motion(s.player.x),soraMotion=motion(s.cpu.x)
 const keys=new Set<string>()
+let jumpPressed=false
 let audio:AudioContext|undefined
 function sound(start:number,end:number,duration:number){
   if(!audio)return
@@ -55,20 +56,23 @@ function sound(start:number,end:number,duration:number){
 function input(a:Action):false|void{
   if(a.type==='down'&&a.code==='KeyV'){choose(!mode3D);return}
   if(a.type==='reset'||(a.type==='down'&&a.code==='KeyR')){
-    keys.clear();s=initial();renMotion=motion(s.player.x);soraMotion=motion(s.cpu.x);return
+    jumpPressed=false;keys.clear();s=initial();renMotion=motion(s.player.x);soraMotion=motion(s.cpu.x);return
   }
   if(a.type==='up'){keys.delete(a.code);return}
-  if(!['KeyA','KeyD','ArrowLeft','ArrowRight','KeyJ','KeyK','KeyL'].includes(a.code))return false
+  if(a.code==='KeyW'||a.code==='ArrowUp'){
+    if(!keys.has(a.code)&&!s.player.jump)jumpPressed=true
+  }else if(!['KeyA','KeyD','ArrowLeft','ArrowRight','KeyJ','KeyK','KeyL'].includes(a.code))return false
   keys.add(a.code)
   if(s.phase==='ready')s.phase='fight'
 }
 addEventListener('keydown',e=>{
+  if(e.code==='ArrowUp')e.preventDefault()
   if(e.repeat)return
   audio??=new AudioContext()
   input({type:'down',code:e.code})
 })
 addEventListener('keyup',e=>input({type:'up',code:e.code}))
-addEventListener('blur',()=>keys.clear())
+addEventListener('blur',()=>{keys.clear();jumpPressed=false})
 
 function act(f:Fighter,dir:number,guard:boolean,attack:string){
   f.guard=false
@@ -88,17 +92,25 @@ function act(f:Fighter,dir:number,guard:boolean,attack:string){
   }else f.walk=0
 }
 function strike(f:Fighter,b:Fighter,d:number){
-  const kick=f.move==='kick'
-  if(!f.move||f.age!==(kick?15:7)||Math.abs(b.x-f.x)>(kick?222:163))return
+  const air=f.move==='airKick'
+  const kick=air||f.move==='kick'
+  const active=air?!s.airContact&&f.age>=5&&f.age<=10&&f.height>0:f.age===(kick?15:7)
+  if(!f.move||!active||Math.abs(b.x-f.x)>(air?196:kick?222:163))return
+  // The lifted legs clear a kick before the torso clears a jab.
+  if(b.height>(kick?100:118))return
+  // End the active window on first contact, including a block.
+  if(air)s.airContact=true
   s.blocked=b.guard
-  s.freeze=b.guard?2:kick?6:4
+  s.airImpact=air&&!b.guard
+  s.freeze=hitStop(s.blocked,kick,s.airImpact)
   s.direction=d;s.heavy=kick;s.hitSeed=s.time
-  s.fx=lifetime;s.hitX=b.x-(b.guard?51:8)*d;s.hitY=kick?417:357
+  s.fx=lifetime;s.hitX=b.x-(b.guard?51:8)*d;s.hitY=air?417-.55*f.height:kick?417:357
   sound(b.guard?950:290,b.guard?350:35,.19)
   b.x+=d*(b.guard?10:kick?45:18)
   if(b.guard)return
-  b.move='';b.stun=kick?21:13
-  b.hp=Math.max(0,b.hp-(kick?18:10))
+  if(air)sound(116,38,.32)
+  b.move='';b.stun=air?28:kick?21:13
+  b.hp=Math.max(0,b.hp-(air?28:kick?18:10))
   s.hitX+=d*(kick?29:13)
   if(!b.hp){s.phase=d===1?'Victory':'Defeat';sound(155,24,.9)}
 }
@@ -106,16 +118,48 @@ function update(){
   if(s.freeze){s.freeze--;return}
   s.time++
   if(s.fx)s.fx--
+  // Carry the defender back another 45 units after the flying kick connects.
+  const elapsed=s.time-s.hitSeed
+  if(s.airImpact&&elapsed<=9)s.cpu.x=Math.min(1170,s.cpu.x+10-elapsed)
   const fighting=s.phase==='fight'
   if(fighting)fight()
+  else if(s.player.jump)advanceJump(s.player,0)
   animate(renMotion,s.player,1,s.time,!fighting)
   animate(soraMotion,s.cpu,-1,s.time,!fighting)
   if(mode3D)arena.pose(s,renMotion,soraMotion)
 }
+function advanceJump(f:Fighter,dir:number){
+  // Forty fixed ticks of flight, followed by a short landing compression.
+  f.jump++
+  if(f.jump>=47)f.jump=0
+  const t=Math.min(1,f.jump/40)
+  f.height=132*4*t*(1-t)
+  // Shorten the wind-up near touchdown and retract through landing.
+  const minimumAge=f.height?Math.max(0,f.jump-34):10+f.jump-40
+  if(f.move==='airKick'){
+    f.age=Math.max(f.age+1,minimumAge)
+    if(!f.jump)f.move=''
+  }else if(f.height&&!f.stun&&f.hp&&s.phase==='fight'&&keys.has('KeyK')){
+    s.airContact=false
+    f.move='airKick'
+    f.age=minimumAge
+    sound(215,48,.15)
+  }
+  f.walk=0
+  f.guard=false
+  if(f.stun)f.stun--
+  else if(f.height)f.x+=dir*4.2
+}
 function fight(){
   const {player:p,cpu:c}=s,gap=c.x-p.x,t=++s.clock
   const right=keys.has('KeyD')||keys.has('ArrowRight'),left=keys.has('KeyA')||keys.has('ArrowLeft')
-  act(p,4.6*(Number(right)-Number(left)),keys.has('KeyL'),keys.has('KeyJ')?'jab':keys.has('KeyK')?'kick':'')
+  const dir=Number(right)-Number(left)
+  if(jumpPressed&&!p.jump&&!p.move&&!p.stun){
+    advanceJump(p,dir)
+    sound(125,330,.14)
+  }else if(p.jump)advanceJump(p,dir)
+  else act(p,4.6*dir,keys.has('KeyL'),keys.has('KeyJ')?'jab':keys.has('KeyK')?'kick':'')
+  jumpPressed=false
   const cycle=t%172
   const defend=cycle>=98&&cycle<128
   const attack=cycle===54||cycle===144||cycle===12

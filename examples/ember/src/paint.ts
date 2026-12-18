@@ -1,3 +1,4 @@
+import {airKickPose,jumpPose} from './motion.ts'
 import {impact} from './impact.ts'
 import type {State,Fighter} from './main.ts'
 import {createRng} from './engine/testHooks.ts'
@@ -122,18 +123,23 @@ c.scale(1.5,1.5)
 // Local coordinates are relative to the hips, facing right.
 function ninja(f:Fighter,d:number,time:number){
   const silk=d===1?red:jade,shade=d===1?'#8a1432':'#076379'
-  const k=f.move==='kick',a=k?15:7
-  const reach=f.move?Math.max(0,Math.min(1,(f.age-a+5)/4,(a+11-f.age)/8)):0
-  const coil=f.move&&f.age<a?Math.sin(f.age/a*Math.PI):0
+  const air=f.move==='airKick',k=air||f.move==='kick',a=k?15:7
+  const pose=airKickPose(f.age,air?1:0)
+  const reach=air?pose.extension:f.move?Math.max(0,Math.min(1,(f.age-a+5)/4,(a+11-f.age)/8)):0
+  const coil=!air&&f.move&&f.age<a?Math.sin(f.age/a*Math.PI):0
   const jab=k?0:reach,kick=k?reach:0
   const step=Math.sin(f.walk),breathe=Math.sin(time*.068+d)*3
   const hurt=f.stun/18,down=f.hp?0:1
-  const hip=452+breathe+coil*8+Math.abs(step)*6
+  const {tuck,land}=jumpPose(f)
+  const hip=452+12*land+breathe+coil*8+Math.abs(step)*6
   c.save();c.translate(f.x,0);c.scale(d,1)
+  c.save();c.scale(1-.24*tuck,1)
   oval('#07041391',0,580,139,14)
   oval('#080515b8',0,580,98,8)
-  c.translate(0,hip+down*90)
+  c.restore()
+  c.translate(0,hip+down*90-f.height)
   c.rotate(-down*1.52)
+  c.translate(pose.shift,9*pose.load-5*pose.drive)
   if(down)c.scale(.69,1)
   function limb(x:number,y:number,u:number,v:number,w:number,armor=false){
     c.save();c.translate(x,y);c.rotate(Math.atan2(v-y,u-x))
@@ -157,27 +163,28 @@ function ninja(f:Fighter,d:number,time:number){
   }
   function leg(front:boolean){
     const side=front?1:-1,r=front?kick:0
-    const x=side*(78+step*23)+r*119
-    const y=114-(hip-452)-r*159-Math.max(0,step*side)*20
-    const knee=front?76+32*r: -48+step*14
-    const h=(front?40:59)-r*80-(front?coil*46:0)
+    const fold=tuck*(1-r)
+    const x=side*(78+step*23)+r*(air?73:119)-(front?21*pose.load:43*pose.sweep)-(front?38:14)*fold
+    const y=114-(front?32*pose.load+18*pose.recover:45*pose.sweep)-(front?68:34)*fold-(hip-452)-r*(159-.45*f.height)-Math.max(0,step*side)*20
+    const knee=front?76+32*r+8*tuck: -48+step*14+38*tuck-26*pose.sweep
+    const h=(front?40:59)-(front?32*pose.load:28*pose.sweep)-(front?63:8)*fold-r*(80-.2*f.height)-(front?coil*46:0)
     limb(side*9,0,knee,h,29)
     limb(knee,h,x,y,18,true)
-    c.save();c.translate(x,y);c.rotate(-r*1.32)
+    c.save();c.translate(x,y);c.rotate(-r*(air?.96:1.32)+.36*fold)
     path(black,'M-17 -10 L10 -13 21 1 36 6 39 15 -20 15Z')
     path('#665062','M9 -11 L19 2 35 6 16 6Z')
     rect(shade,-17,11,54,3);c.restore()
   }
   leg(false);leg(true)
   c.translate(jab*28-hurt*14,0)
-  c.rotate(jab*.18-kick*.38-hurt*.34-coil*.13)
+  c.rotate(jab*.18+.11*tuck+.08*land-(air?0:kick*.38)+pose.lean-hurt*.34-coil*.13)
   function arm(front:boolean){
     const g=Number(f.guard)
     const x=front? -17:28,y=front?-85:-90
-    const elbow=front?11+46*jab:68
-    const ey=front?-45-51*jab-37*g:-54-26*g
-    const fist=front?48+72*jab:92-29*g
-    const fy=front?-83-16*jab-48*g:-96-31*g
+    const elbow=front?11+46*jab-73*pose.sweep:68+17*pose.sweep
+    const ey=front?-45-51*jab-37*g+4*pose.sweep:-54-26*g
+    const fist=front?48+72*jab-145*pose.sweep:92-29*g+23*pose.sweep
+    const fy=front?-83-16*jab-48*g+90*pose.sweep:-96-31*g
     limb(x,y,elbow,ey,17)
     limb(elbow,ey,fist,fy,13,true)
     c.save();c.translate(fist,fy)
@@ -201,7 +208,7 @@ function ninja(f:Fighter,d:number,time:number){
   path(silk,'M-30 -20 L34 -13 34 -9 -27 -13 -88 39Z')
   rect(gold,8,-14,15,12);rect(black,11,-11,9,6)
   // Hood, brow and folded veil
-  c.save();c.translate(20,-132)
+  c.save();c.translate(20,-132);c.rotate(-.8*pose.lean)
   path(black,'M-31 16 Q-36 -30 -5 -34 Q22 -37 29 -11 L31 2 24 27 4 33Z')
   path('#40354b','M-30 3 Q-28 -31 -4 -31 Q13 -32 23 -19 L-6 -23Z')
   path(gold,'M-20 -24 Q4 -46 25 -17 Q4 -39 -20 -24')
@@ -260,7 +267,7 @@ function hud(s:State,modeShadow=false){
   path('#241221','M640 17 L684 61 640 105 596 61Z')
   label('∞',640,75,46,gold)
   rect('#100c19de',0,650,1280,70)
-  label('A  D     Move          J     Punch          K     Kick          L     Guard          R     Restart',564,693,21,'#ffe5b5')
+  label('A D   Move       W ↑   Jump       J   Punch       K   Kick       L   Guard       R   Restart',564,693,21,'#ffe5b5')
   if(s.phase==='ready'){
     if(modeShadow)label('E M B E R   T E M P L E',640,627,16,black)
     label('E M B E R   T E M P L E',640,626,16,gold)

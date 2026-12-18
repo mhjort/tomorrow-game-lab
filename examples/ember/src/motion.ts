@@ -72,16 +72,31 @@ export function animate(m:Motion,f:Fighter,d:number,time:number,finished:boolean
   }
 }
 
+// The knee loads first. Hips lead the heel, shoulders and arms trail it.
+export function airKickPose(age:number,weight=1){
+  const pulse=(start:number,peak:number,hold:number,end:number)=>
+    weight*smooth((age-start)/(peak-start))*(1-smooth((age-hold)/(end-hold)))
+  const load=pulse(0,2,2,5)
+  const drive=pulse(1,5,6,14)
+  const extension=pulse(2,5,10,16)
+  const sweep=pulse(2,7,8,16)
+  const recover=pulse(9,13,13,16)
+  return {load,drive,extension,sweep,recover,
+    shift:24*drive-8*load-6*recover,
+    lean:.16*load-.54*drive-.16*sweep+.12*recover}
+}
+
 export function action(m:Motion){
   const age=m.age
   const kick=m.move==='kick',jab=m.move==='jab'
+  const air=airKickPose(age,m.move==='airKick'?m.weight:0)
   const k=kick?smooth((age-10)/5)*(1-smooth((age-17)/8)):0
   const j=jab?smooth((age-2)/5)*(1-smooth((age-8)/11)):0
   const chamber=kick?smooth((age-2)/9)*(1-smooth((age-21)/12)):0
   const wind=kick?Math.sin(Math.PI*clamp(age/12)):jab?Math.sin(Math.PI*clamp(age/5)):0
   const fall=smooth((m.fall-3)/23)
   const w=m.weight
-  return {k:k*w,j:j*w,chamber:chamber*w,wind:wind*w,fall}
+  return {air,k:k*w+air.extension,j:j*w,chamber:chamber*w,wind:wind*w,fall}
 }
 
 // The support foot cancels the fighter's travel. Interpolate the swinging
@@ -100,4 +115,10 @@ export function footwork(m:Motion,front:boolean){
   const weight=smooth(m.walk)
   const lift=arc*weight*smooth(m.travel/(stepDistance*.4))
   return {slide:slide*weight,lift:lift*(front?5:3.5),roll:lift*Math.cos(Math.PI*t)*.075}
+}
+
+export function jumpPose(f:Fighter){
+  const tuck=smooth(f.height/125)
+  const land=f.jump>40?Math.sin((f.jump-40)*Math.PI/7):0
+  return {tuck,land}
 }

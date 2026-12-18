@@ -18,7 +18,7 @@ for(const [name,side] of [['ren',1],['sora',-1]] as const){
     const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
     const {scene}=await loader.parseAsync(Uint8Array.from(bytes).buffer,'')
     const pose=warrior(new T.Scene(),side,new T.MeshBasicMaterial(),scene)
-    const fighter={x:423,guard:false,walk:0,stun:0,move:'',age:0,hp:100}
+    const fighter={x:423,guard:false,walk:0,jump:0,height:0,stun:0,move:'',age:0,hp:100}
     const idle=motion(fighter.x)
     const skins:T.SkinnedMesh[]=[]
     scene.traverse(o=>{

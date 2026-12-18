@@ -1,0 +1,12 @@
+{"name":"jump","steps":[
+  {"key":"KeyW","steps":10,"release":false},
+  {"assert":"state.player.height === 99 && state.player.walk === 0"},
+  {"key":"KeyD","steps":10},{"assert":"state.player.height === 132 && state.player.x > 460"},{"screenshot":"apex"},
+  {"key":"KeyV","steps":1},{"assert":"state.graphics === '2D' && state.player.jump === 21"},{"screenshot":"painted"},
+  {"key":"ArrowUp","steps":1},{"assert":"state.player.jump === 22"},
+  {"step":30},{"assert":"state.player.jump === 0 && state.player.height === 0"},
+  {"keyUp":["KeyW"]},{"key":"KeyR","steps":1},{"key":"KeyD","steps":45},
+  {"key":"ArrowUp","steps":24},{"assert":"state.cpu.move === 'kick' && state.cpu.age === 15 && state.player.hp === 100 && state.player.height > 100"},
+  {"step":24},{"assert":"state.player.height === 0 && state.player.hp === 100"},
+  {"key":"KeyW","steps":5},{"key":"KeyR","steps":1},{"assert":"state.player.height === 0 && state.player.jump === 0"}
+]}

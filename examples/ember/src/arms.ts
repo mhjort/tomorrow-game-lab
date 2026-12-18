@@ -6,6 +6,7 @@ const rz=(angle:number)=>new Quaternion().setFromAxisAngle(z,angle)
 
 export interface ArmPose {
   chest:Quaternion
+  sweep?:number
   guard:number
   jab:number
   kick:number
@@ -43,6 +44,7 @@ export function armPose(side:number,size:number,p:ArmPose){
   const rest=near?new Vector3(-29,-25,19):new Vector3(9,-17,80-9*p.close)
   const cover=near?new Vector3(-25,-5,25):new Vector3(4,1,63)
   const offset=rest.lerp(cover,block)
+  offset.lerp(near?new Vector3(-48,-65,-46):new Vector3(15,-9,106),p.sweep??0)
   if(!near)offset.lerp(new Vector3(17,-12,32),p.jab)
   offset.y+=2.6*pulse+1.4*side*p.stride-14*p.recoil-9*p.kick
   offset.z+=3.8*drift-5*p.wind-8*p.recoil+(near?0:9)*p.kick

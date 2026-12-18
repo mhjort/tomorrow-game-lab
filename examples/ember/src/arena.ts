@@ -154,18 +154,19 @@ export function createArena(hud:T.CanvasTexture,renModel:T.Object3D,soraModel:T.
   return {pose,draw(renderer:T.WebGPURenderer,s:State,player:Motion,cpu:Motion){
     const mid=(s.player.x+s.cpu.x)*.5-640
     const distance=T.MathUtils.clamp(715+(s.cpu.x-s.player.x-200)*.32,713,1080)
-    camera.position.set(mid*.85,252,distance)
-    camera.lookAt(mid*.83+(s.freeze?s.freeze%2?4:-4:0),162,0)
+    const rise=s.player.height
+    camera.position.set(mid*.85,252+rise*.55,distance+rise*.76)
+    camera.lookAt(mid*.83+(s.freeze?s.freeze%2?4:-4:0),162+rise*.55,0)
     if(last!==s.time)pose(s,player,cpu)
     drift(s.time)
     camera.updateMatrixWorld()
     const x=s.hitX-640-s.direction*(s.blocked?0:s.heavy?18:23)
-    const y=s.heavy?153:222
+    const y=s.heavy?153+(417-s.hitY):222
     flash.position.set(x,y,62)
     flash.color.set(s.blocked?0x48deff:0xff862f)
-    flash.intensity=s.fx?(s.heavy?64000:43000)*Math.exp(-age(s)*.42):0
+    flash.intensity=s.fx?(s.airImpact?90000:s.heavy?64000:43000)*Math.exp(-age(s)*.42):0
     point.set(x,y,22).project(camera)
-    paint(s,{x:640*(1+point.x),y:360*(1-point.y),scale:1010/distance})
+    paint(s,{x:640*(1+point.x),y:360*(1-point.y),scale:1010/camera.position.z})
     hud.needsUpdate=true
     renderer.render(scene,camera)
   }}

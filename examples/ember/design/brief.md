@@ -1,5 +1,5 @@
 # Ember Temple
-One side-view duel against the CPU. Move with A/D or arrows. J punches quickly, K kicks farther, L guards. Hold to repeat. Reduce enemy health to zero. R resets. No roster, combos or progression.
+One side-view duel against the CPU. Move with A/D or arrows. W or ↑ jumps once per press. Steer in flight and time the apex to evade a strike. Press K in flight for one jumping kick. A clean jumping kick deals 28 damage and pushes the opponent back twice as far as a standing kick (18 damage). Punch and guard resume after landing. J punches quickly, K kicks farther, L guards. Hold to repeat. Reduce enemy health to zero. R resets. No roster, combos or progression.
 The test API accepts {type:"down"|"up",code:KeyboardEvent.code} and {type:"reset"}. State exposes player and cpu x, hp, guard, stun, move and timing, plus phase.
 
 Graphics default to real-time 3D. Click the 2D or 3D buttons or press V to switch in place. The browser remembers the choice. The test state includes graphics. Tests always start in 3D.

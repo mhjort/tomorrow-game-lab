@@ -7,7 +7,8 @@ From the repository root, run `pnpm install` and `pnpm --filter ember dev`. Open
 | Keys | Action |
 | --- | --- |
 | A / D or ← / → | Move |
-| J / K | Punch / kick |
+| W / ↑ | Jump once per press. Steer with A/D or ←/→ to evade a strike. |
+| J / K | Punch / kick. Press K in flight for a jumping kick. |
 | L | Guard |
 | V | Switch graphics |
 | R | Restart |

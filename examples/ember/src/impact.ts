@@ -4,9 +4,13 @@ import {createRng} from './engine/testHooks.ts'
 type Context=CanvasRenderingContext2D
 export const lifetime=23
 
+export function hitStop(blocked:boolean,heavy:boolean,airImpact:boolean){
+  return blocked?2:airImpact?9:heavy?6:4
+}
+
 // Keep the burst moving during hit stop, even while the pose is held.
 export function age(s:State){
-  return lifetime-s.fx+((s.blocked?2:s.heavy?6:4)-s.freeze)*.68
+  return lifetime-s.fx+(hitStop(s.blocked,s.heavy,s.airImpact)-s.freeze)*.68
 }
 function bloom(c:Context,x:number,y:number,w:number,h:number,color:string,opacity:number){
   c.save()
@@ -28,12 +32,34 @@ export function impact(c:Context,s:State,x:number,y:number,scale=1){
   const t=age(s),block=s.blocked
   const rand=createRng(s.hitSeed)
   const hot=block?'#eaffff':'#fff6b8',edge=block?'#00ceff':'#ff580e'
-  const flash=Math.exp(-.32*t),size=scale*(block?.87:s.heavy?1.27:1)
+  const flash=Math.exp((s.airImpact?-.24:-.32)*t)
+  const size=scale*(block?.87:s.airImpact?1.55:s.heavy?1.27:1)
   c.save()
   c.translate(x,y)
   c.scale(s.direction*size,size)
   c.rotate(block?.08:-.16)
   bloom(c,0,0,110,91,edge,.85*flash)
+  if(s.airImpact&&t<12){
+    // A widening crescent travels in the direction of the knockback.
+    c.save()
+    c.rotate(.36)
+    const radius=23+7*t
+    const arc=c.createLinearGradient(0,-radius,0,radius)
+    arc.addColorStop(0,'#ff630000')
+    arc.addColorStop(.5,'#fff6ca')
+    arc.addColorStop(1,'#ff630000')
+    c.strokeStyle=arc
+    c.scale(.72,1)
+    c.globalCompositeOperation='lighter'
+    for(const width of [12,3]){
+      c.globalAlpha=(1-t/12)*(width===3?.95:.23)
+      c.lineWidth=width
+      c.beginPath()
+      c.arc(t*2,0,radius,-1.55,1.55)
+      c.stroke()
+    }
+    c.restore()
+  }
   // A pair of broken pressure fronts, edge-on along the plane of contact.
   if(t<10){
     c.save()
@@ -56,7 +82,7 @@ export function impact(c:Context,s:State,x:number,y:number,scale=1){
   }
   // Sample each trajectory from its birth seed, independent of render rate.
   const particles=createRng(s.hitSeed+913)
-  for(let i=0;i<(block?54:82);i++){
+  for(let i=0;i<(block?54:s.airImpact?114:82);i++){
     const a=particles()*Math.PI*2
     const speed=3+particles()**2*16
     const vx=(Math.cos(a)+(block?-.29:.36))*speed*(block?.75:1)

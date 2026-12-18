@@ -1,0 +1,14 @@
+{"name":"air-kick","steps":[
+  {"key":"KeyD","steps":36},{"key":"KeyW","steps":19},
+  {"key":"KeyK","steps":5},{"assert":"state.player.move === 'airKick' && state.cpu.hp === 100"},
+  {"step":1},{"assert":"state.player.age === 5 && state.player.height > 100 && state.cpu.hp === 72 && state.airImpact && state.freeze === 9 && state.cpu.stun === 28 && state.heavy && state.hitY < 365"},{"screenshot":"contact"},
+  {"key":"KeyV","steps":1},{"assert":"state.graphics === '2D' && state.cpu.hp === 72"},{"screenshot":"painted"},
+  {"step":11},{"assert":"state.player.age === 8 && state.cpu.hp === 72"},{"screenshot":"follow-through"},
+  {"step":22},{"assert":"state.player.jump === 0 && state.player.move === '' && state.cpu.x > 820 && state.cpu.hp === 72"},
+  {"key":"KeyR","steps":1},{"key":"ArrowUp","steps":8},{"key":"KeyK","steps":35},
+  {"assert":"state.cpu.hp === 100 && state.player.height === 0"},
+  {"key":"KeyR","steps":1},{"key":"KeyL","steps":62},{"key":"KeyD","steps":20},
+  {"key":"KeyW","steps":15},{"key":"KeyK","steps":6},
+  {"assert":"state.blocked && !state.airImpact && state.cpu.hp === 100 && state.freeze === 2"},
+  {"step":10},{"assert":"state.cpu.hp === 100 && state.cpu.stun === 0"}
+]}
