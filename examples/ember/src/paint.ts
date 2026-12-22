@@ -1,6 +1,6 @@
 import {airKickPose,jumpPose} from './motion.ts'
 import {impact} from './impact.ts'
-import type {State,Fighter} from './main.ts'
+import type {State,Fighter} from './duel.ts'
 import {createRng} from './engine/testHooks.ts'
 function canvas(){
   const el=document.createElement('canvas')
@@ -165,8 +165,10 @@ function ninja(f:Fighter,d:number,time:number,aya=false){
   function leg(front:boolean){
     const side=front?1:-1,r=front?kick:0
     const fold=tuck*(1-r)
-    const x=side*(78+step*23)-poise*(front?10:6)+r*(air?73:119)-(front?21*pose.load:43*pose.sweep)-(front?38:14)*fold
-    const y=114-(aya?(front?13*coil:19*fold+17*pose.sweep):0)-(front?32*pose.load+18*pose.recover:45*pose.sweep)-(front?68:34)*fold-(hip-452)-r*(159-.45*f.height)-Math.max(0,step*side)*20
+    // Chamber the kick with the foot off the floor. Sora holds this as his cue.
+    const chamber=front&&k?coil*(1-r):0
+    const x=side*(78+step*23)-poise*(front?10:6)+r*(air?73:119)-(front?21*pose.load:43*pose.sweep)-(front?38:14)*fold-26*chamber
+    const y=114-62*chamber-(aya?(front?13*coil*(k?0:1):19*fold+17*pose.sweep):0)-(front?32*pose.load+18*pose.recover:45*pose.sweep)-(front?68:34)*fold-(hip-452)-r*(159-.45*f.height)-Math.max(0,step*side)*20
     const knee=front?76+32*r+8*tuck: -48+step*14+38*tuck-26*pose.sweep
     const h=(front?40:59)-(front?32*pose.load:28*pose.sweep)-(front?63:8)*fold-r*(80-.2*f.height)-(front?coil*46:0)
     limb(side*9,0,knee,h,29)
@@ -269,7 +271,11 @@ export function paint(s:State,depth?:{x:number,y:number,scale:number}){
     c.save();c.translate(x,y);c.rotate(i+t*.04)
     oval(i%2?'#ffcd75':'#ff5747',0,0,1+i%5,1.35);c.restore()
   }
-  ninja(s.cpu,-1,t);ninja(s.player,1,t,s.aya)
+  // Keep the attacker in front, so a raised knee is never hidden up close.
+  const soraFirst=!s.cpu.move||!!s.player.move
+  if(soraFirst)ninja(s.cpu,-1,t)
+  ninja(s.player,1,t,s.aya)
+  if(!soraFirst)ninja(s.cpu,-1,t)
   impact(c,s,s.hitX,s.hitY)
   c.restore()
   hud(s)
@@ -294,8 +300,13 @@ function hud(s:State,modeShadow=false){
   rect('#100c19de',0,650,1280,70)
   label('A D   Move       W ↑   Jump       J   Punch       K   Kick       L   Guard       R   Restart',497,693,20,'#ffe5b5')
   if(s.phase==='ready'){
-    if(modeShadow)label('E M B E R   T E M P L E',640,627,16,black)
+    const trait=s.aya?'Aya  ·  Quick feet and fists, lighter hits':'Ren  ·  Slower, heavier hits'
+    if(modeShadow){
+      label('E M B E R   T E M P L E',640,627,16,black)
+      label(trait,640,603,17,black)
+    }
     label('E M B E R   T E M P L E',640,626,16,gold)
+    label(trait,640,602,17,'#fff0cf')
   }else if(s.phase!=='fight'){
     rect('#100b1ad9',0,234,1280,152)
     label(s.phase.toUpperCase(),640,310,64,gold)

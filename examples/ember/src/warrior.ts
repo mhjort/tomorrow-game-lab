@@ -4,7 +4,7 @@ import {materialNormal,positionViewDirection} from 'three/tsl'
 import {rearLeg} from './stance.ts'
 import {coatPanel,garment} from './fabric.ts'
 import {action,jumpPose,footwork,segments,type Motion} from './motion.ts'
-import type {Fighter} from './main.ts'
+import type {Fighter} from './duel.ts'
 
 type Parent=T.Object3D
 const size=348

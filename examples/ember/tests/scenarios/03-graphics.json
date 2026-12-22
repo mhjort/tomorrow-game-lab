@@ -1,9 +1,9 @@
 {"name":"graphics","steps":[
   {"step":1},{"assert":"state.graphics === '3D' && state.phase === 'ready'"},{"step":90},{"screenshot":"temple"},
-  {"key":"KeyD","steps":10,"release":false},{"screenshot":"advance"},{"step":30},{"keyUp":["KeyD"]},{"key":"KeyK","steps":11},{"screenshot":"chamber"},{"step":5},{"screenshot":"kick"},
+  {"key":"KeyD","steps":10,"release":false},{"screenshot":"advance"},{"step":16},{"keyUp":["KeyD"]},{"key":"KeyK","steps":11},{"screenshot":"chamber"},{"step":5},{"screenshot":"kick"},
   {"key":"KeyV","steps":1},{"assert":"state.graphics === '2D' && state.cpu.hp === 82 && state.phase === 'fight'"},
   {"key":"KeyV","steps":1},{"assert":"state.graphics === '3D' && state.cpu.hp === 82"},
   {"key":"KeyR","steps":1},{"assert":"state.phase === 'ready' && state.graphics === '3D'"},
-  {"key":"KeyD","steps":43},{"key":"KeyJ","steps":8},{"screenshot":"punch"},{"assert":"state.cpu.hp === 90"},
+  {"key":"KeyD","steps":39},{"key":"KeyJ","steps":8},{"screenshot":"punch"},{"assert":"state.cpu.hp === 90"},
   {"key":"KeyR","steps":1},{"key":"KeyL","steps":9},{"screenshot":"guard"},{"key":"KeyA","steps":10,"release":false},{"screenshot":"retreat"},{"step":62},{"keyUp":["KeyA"]},{"screenshot":"edge"},{"step":1600},{"screenshot":"defeat"},{"assert":"state.phase === 'Defeat'"}
 ]}

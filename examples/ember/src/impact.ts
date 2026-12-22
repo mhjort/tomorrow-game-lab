@@ -1,12 +1,8 @@
-import type {State} from './main.ts'
+import {hitStop,lifetime} from './duel.ts'
+import type {State} from './duel.ts'
 import {createRng} from './engine/testHooks.ts'
 
 type Context=CanvasRenderingContext2D
-export const lifetime=23
-
-export function hitStop(blocked:boolean,heavy:boolean,airImpact:boolean){
-  return blocked?2:airImpact?9:heavy?6:4
-}
 
 // Keep the burst moving during hit stop, even while the pose is held.
 export function age(s:State){

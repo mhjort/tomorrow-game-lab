@@ -1,0 +1,13 @@
+{"name":"guard","description":"A raised guard stops punches. A standing kick goes in under it, for both fighters and for Sora.","steps":[
+  {"key":"KeyL","steps":1,"release":false},
+  {"until":"state.player.hp < 100","max":600},{"assert":"state.player.hp === 82 && !state.blocked && state.heavy","label":"Sora kicks under the guard"},{"step":3},{"screenshot":"kicked-under"},
+  {"until":"state.blocked","max":900},{"assert":"!state.heavy && state.direction === -1 && state.player.guard","label":"the guard stops his punch"},{"screenshot":"punch-blocked"},
+  {"keyUp":["KeyL"]},{"key":"KeyR","steps":1},{"key":"KeyA","steps":1},
+  {"step":74},
+  {"key":"KeyK","steps":14},{"assert":"state.cpu.guard && state.cpu.hp === 100"},{"key":"KeyK","steps":2},
+  {"assert":"!state.blocked && state.cpu.hp === 82 && !state.cpu.guard","label":"Ren kicks under Sora's guard"},{"screenshot":"ren-under"},
+  {"key":"KeyR","steps":1},{"key":"KeyC","steps":1},{"screenshot":"aya-trait"},{"key":"KeyA","steps":1},
+  {"step":52},
+  {"key":"KeyK","steps":11},{"assert":"state.aya && state.cpu.guard && state.cpu.hp === 100"},{"key":"KeyK","steps":2},
+  {"assert":"!state.blocked && state.cpu.hp === 85","label":"Aya is quicker and lighter"},{"screenshot":"aya-under"}
+]}

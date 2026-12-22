@@ -53,8 +53,10 @@ For motion defects or a requested gameplay clip, use only the relevant replay an
 - For each changed interaction, capture the real control path before, during and after the change in each affected view. For example, press the character switch key, capture the alternate fighter, perform an attack, then switch back. Assert state as well as capturing the rendered result.
 - Open the captures after each iteration. Compare variants at gameplay scale and review motion through recovery. Record the expected appearance, observed result and evidence filenames. Flag a visible mismatch with the request even when state assertions pass. If a view was never inspected, mark it unverified.
 - When a defect is reported on one character, inspect the same action on every other character, including the CPU opponent, even if the fix only touches one. Shared poses and rigs often carry a milder version. Report what you find before calling the action done.
+- **Check balance with numbers** when the game has an opponent, several characters or competing moves. A single bot that wins proves little. Follow `references/balance.md`: simulate spam, beginner and skilled players against the real rules and compare win rates.
 - Take a screenshot right after each *natural* level transition (won/finished → next level), not only after `loadLevel` hooks. Backend-specific bugs hide there.
 - Fix failures in the game, not by loosening asserts, unless the brief changed.
+- Run both backends in one playtest process (`--backends webgpu,webgl2`). Two processes for the same project can fail at startup on Vite's preview lock. That is a setup error, not a game failure.
 - The playtest serves `dist/` with `vite preview` when it exists. If `src/`, `public/` or `index.html` is newer, it warns and tests the dev server instead: an old release build had made every new assertion fail. Run `pnpm release` before a judged round so `dist/release-report.json` matches.
 
 ## 2. Judges (independent agents)

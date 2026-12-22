@@ -1,4 +1,4 @@
-import type {Fighter} from './main.ts'
+import type {Fighter} from './duel.ts'
 
 export const segments=20
 const stepDistance=46

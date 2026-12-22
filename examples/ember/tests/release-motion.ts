@@ -7,6 +7,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 import {warrior} from '../src/warrior.ts'
 import {motion} from '../src/motion.ts'
+import type {Fighter} from '../src/duel.ts'
 
 // This isolated Node process only needs geometry. Keep the texture slot so
 // warrior selects the same skinned surface it animates in the browser.
@@ -23,7 +24,7 @@ for(const [name,side] of [['ren',1],['aya',1],['sora',-1]] as const){
       assert.equal(scene.getObjectByName('head')?.parent?.name,'neck')
     }
     const pose=warrior(new T.Scene(),side,new T.MeshBasicMaterial(),scene)
-    const fighter={x:423,guard:false,walk:0,jump:0,height:0,drift:0,stun:0,move:'',age:0,hp:100}
+    const fighter:Fighter={x:423,guard:false,walk:0,jump:0,height:0,drift:0,stun:0,move:'',age:0,hp:100}
     const idle=motion(fighter.x)
     const skins:T.SkinnedMesh[]=[]
     scene.traverse(o=>{

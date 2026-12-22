@@ -2,7 +2,7 @@ import {age} from './impact.ts'
 import * as T from 'three/webgpu'
 import type {Motion} from './motion.ts'
 import {warrior} from './warrior.ts'
-import type {State} from './main.ts'
+import type {State} from './duel.ts'
 import {sky,paint} from './paint.ts'
 import {createRng} from './engine/testHooks.ts'
 

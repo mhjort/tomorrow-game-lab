@@ -1,8 +1,9 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {action,animate,jumpPose,motion,segments,footwork} from '../src/motion.ts'
+import type {Fighter} from '../src/duel.ts'
 
-function fighter(){
+function fighter():Fighter{
   return {x:423,hp:100,age:0,walk:0,jump:0,height:0,drift:0,guard:false,stun:0,move:'kick'}
 }
 
@@ -47,7 +48,7 @@ test('scarf links keep their lengths during sudden reversals',()=>{
 })
 
 test('rear boot stays planted while the lead foot advances and reverses',()=>{
-  const f={...fighter(),move:'',walk:1},m=motion(f.x)
+  const f:Fighter={...fighter(),move:'',walk:1},m=motion(f.x)
   for(const dx of [4,4,4,4,-4,-4,-4,-4]){
     const before=f.x+footwork(m,false).slide
     f.x+=dx
@@ -64,7 +65,7 @@ test('rear boot stays planted while the lead foot advances and reverses',()=>{
 })
 
 test('hit starts at the head and settles after the chest follows',()=>{
-  const f={...fighter(),move:'',stun:21},m=motion(f.x)
+  const f:Fighter={...fighter(),move:'',stun:21},m=motion(f.x)
   animate(m,f,1,0,false)
   assert.ok(m.impact>m.recoil)
   const first=m.recoil
@@ -78,7 +79,7 @@ test('hit starts at the head and settles after the chest follows',()=>{
 test('shuffle leads with the destination foot and stays low in both directions',()=>{
   for(const facing of [1,-1]){
     for(const direction of [1,-1]){
-      const f={...fighter(),move:'',walk:1},m=motion(f.x)
+      const f:Fighter={...fighter(),move:'',walk:1},m=motion(f.x)
       for(let tick=1;tick<=40;tick++){
         f.x+=4.6*direction*facing
         animate(m,f,facing,tick,false)
@@ -104,7 +105,7 @@ test('shuffle leads with the destination foot and stays low in both directions',
 })
 
 test('short pause does not snap the planted rear foot on restart',()=>{
-  const f={...fighter(),move:'',walk:1},m=motion(f.x)
+  const f:Fighter={...fighter(),move:'',walk:1},m=motion(f.x)
   for(let tick=0;tick<4;tick++){
     f.x+=4
     animate(m,f,1,tick,false)
@@ -132,9 +133,9 @@ test('jump kick loads before extending, follows through and returns to guard',()
   assert.ok(Object.values(finish).every(value=>value===0))
 })
 
-// The flight from src/main.ts: forty ticks of arc, then seven on the ground.
+// The flight from src/duel.ts: forty ticks of arc, then seven on the ground.
 function leap(m:ReturnType<typeof motion>,start:number,dx=0){
-  const f={...fighter(),move:'',x:m.x}
+  const f:Fighter={...fighter(),move:'',x:m.x}
   return Array.from({length:80},(_,i)=>{
     f.jump=i<46?i+1:0
     const t=Math.min(1,f.jump/40)

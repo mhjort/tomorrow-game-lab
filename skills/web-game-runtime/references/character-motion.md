@@ -17,6 +17,8 @@ Keep action phase, hit timing, health, movement and seeded effect events in the 
 
 ## Make the contact readable
 
+Match each rule to the pose the player sees. A high guard that stops a waist-high kick looks like a bug, so let the kick through and give the player another answer to it. When slowing an attack to make it readable, reach the telling pose quickly and hold it. Slowing the whole wind-up spends the warning time on frames that look like idle.
+
 Record the point, direction, outcome and seed once on contact. When views have different proportions, map the same event to the visible contact in each view. Project through the updated camera for screen effects. Check the first flash against the touching surfaces and follow it through camera motion.
 
 For stylized impacts, combine a brief local flash with directional streaks and a few slower particles. Vary shape, spread and decay for different outcomes. A short local light can tie the effect to 3D surfaces. If poses pause on contact, decide explicitly whether particles keep moving. Derive their age from ticks including the pause, without advancing the underlying action. Review the first frame, peak and fade for readability.
