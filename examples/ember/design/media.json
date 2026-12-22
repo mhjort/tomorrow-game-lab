@@ -37,6 +37,23 @@
       "height": 2048,
       "out": "png",
       "prompt": "Prepare this exact photoreal ninja as a full body 3D modeling reference. Single symmetrical straight front orthographic T POSE, facing directly at camera. Both arms fully extended perfectly horizontal out to sides at shoulder height with elbows straight and fists closed. Legs straight, feet shoulder width apart, clear white space between legs. Keep both hands and both feet entirely inside frame. Preserve the exact head, eyes, hood, costume, armor, materials, colors and athletic build. Scarf wrapped tightly around neck ONLY, remove all flying scarf tails. No loose ends. Keep the tunic short at hips so legs can move separately. Detailed realistic physically based textures. Neutral even studio light. Pure solid white background without shadows. One person only, no props, no text."
+    },
+    "aya": {
+      "dir": "design/reference",
+      "width": 1792,
+      "height": 2400,
+      "out": "png",
+      "prompt": "Single original female ninja AYA, adult Japanese woman martial artist, cinematic realistic AAA 3D fighting game render full body incl feet, 3/4 facing right in boxing guard, poised graceful lean athletic build. Beautiful expressive uncovered face, sculpted cheekbones, determined dark almond eyes and winged eyeliner, defined lips. Silvery white hair swept up into a compact high bun with gold clasp, side swept bangs. No hood, no mask. Fitted rich aubergine purple crossed wrap jacket with intricate lavender wisteria embroidery, ivory lapel trim, slim long violet sleeves, purple scarf at neck, gold edged engraved dark lacquer bracers, closed black gloved fists, wide amethyst obi with circular gold moon brooch, short split tunic, fitted charcoal pants and dark knee high tabi boots with fine gold details. Elegant light armor, no bulky shoulders. Soft studio light charcoal background. No text or weapon."
+    },
+    "aya-rig": {
+      "dir": "design/reference",
+      "reference": [
+        "design/reference/aya.png"
+      ],
+      "width": 2048,
+      "height": 2048,
+      "out": "png",
+      "prompt": "Prepare this exact photoreal ninja as a full body 3D modeling reference. Single symmetrical straight front orthographic T POSE, facing directly at camera. Both arms fully extended perfectly horizontal out to sides at shoulder height with elbows straight and fists closed. Legs straight, feet shoulder width apart, clear white space between legs. Keep both hands and both feet entirely inside frame. Preserve the exact head, eyes, uncovered face, silver bun and bangs, costume, armor, materials, colors and athletic build. Scarf wrapped tightly around neck ONLY, remove all flying scarf tails. No loose ends. Keep the tunic short at hips so legs can move separately. Detailed realistic physically based textures. Neutral even studio light. Pure solid white background without shadows. One person only, no props, no text."
     }
   },
   "models": {
@@ -47,6 +64,10 @@
     "sora-body": {
       "image": "design/reference/sora-rig.png",
       "faceLimit": 20000
+    },
+    "aya-body": {
+      "image": "design/reference/aya-rig.png",
+      "faceLimit": 24000
     }
   }
 }

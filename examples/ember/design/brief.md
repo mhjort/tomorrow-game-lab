@@ -1,5 +1,5 @@
 # Ember Temple
-One side-view duel against the CPU. Move with A/D or arrows. W or ↑ jumps once per press. Steer in flight and time the apex to evade a strike. Press K in flight for one jumping kick. A clean jumping kick deals 28 damage and pushes the opponent back twice as far as a standing kick (18 damage). Punch and guard resume after landing. J punches quickly, K kicks farther, L guards. Hold to repeat. Reduce enemy health to zero. R resets. No roster, combos or progression.
+One side-view duel against the CPU. Move with A/D or arrows. W or ↑ jumps once per press. A running jump keeps its momentum. Steer in flight and time the apex to evade a strike. Press K in flight for one jumping kick. A clean jumping kick deals 28 damage and pushes the opponent back twice as far as a standing kick (18 damage). Punch and guard resume after landing. J punches quickly, K kicks farther, L guards. Hold to repeat. Reduce enemy health to zero. R resets. C switches between Ren and Aya, a female ninja with her own articulated spine and high guard who shares his attack timing and wears her silver hair in a bun with a plum wrap jacket. No combos or progression.
 The test API accepts {type:"down"|"up",code:KeyboardEvent.code} and {type:"reset"}. State exposes player and cpu x, hp, guard, stun, move and timing, plus phase.
 
 Graphics default to real-time 3D. Click the 2D or 3D buttons or press V to switch in place. The browser remembers the choice. The test state includes graphics. Tests always start in 3D.
@@ -8,10 +8,10 @@ The [3D fighter references](art-bible.md#3d-fighter-targets) set the final chara
 
 ## 3D fighter pipeline
 
-The portrait PNGs guide the separate T poses in design/reference. The media lock preserves both generated Tripo meshes in assets/generated. Run `pnpm assets` from examples/ember to rebuild the textured, skinned GLBs with Blender. The game loads those GLBs from public/models. Only `pnpm media` needs Runware when generating new sources.
+The portrait PNGs guide the separate T poses in design/reference. The media lock preserves all three generated Tripo meshes in assets/generated. Run `pnpm assets` from examples/ember to rebuild the textured, skinned GLBs with Blender. The game loads those GLBs from public/models. Only `pnpm media` needs Runware when generating new sources.
 
-Both skeletons face +Z in Three.js. The renderer applies combat poses relative to the bind rotations so that bone roll survives export. Check the browser's graphics scenario after a rebuild, particularly the elbow, tabard and ankle bends during the kick, guard and punch.
+All three skeletons face +Z in Three.js. The renderer applies combat poses relative to the bind rotations so that bone roll survives export. Check the browser's graphics scenario after a rebuild, particularly the elbow, tabard and ankle bends during the kick, guard and punch.
 
-The animation state advances on fixed ticks even in painted mode. Run `node --test tests/motion.test.ts` for interruption, knockout and scarf constraints. The Blender face helper fits geometry by raycasting against each original hood. Check the eye locations again if either source mesh changes.
+The animation state advances on fixed ticks even in painted mode. Run `node --test tests/motion.test.ts` for interruption, knockout and scarf constraints. The Blender face helper fits geometry by raycasting against Ren’s and Sora’s hoods. Aya’s face is part of her own mesh. Check the eye locations again if either source mesh changes.
 
 Run `node --test tests/*.test.ts` to check both motion and fabric. The 3D solver welds duplicate UV vertices for simulation, follows the rig in world space, and returns bounded offsets to bind space for rendering. The belt and bracers stay pinned. Separate constrained panels hang from the belt. The solver uses the posed surface as its collision boundary and resets after a gap in 3D ticks.

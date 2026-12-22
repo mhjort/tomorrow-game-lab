@@ -2,12 +2,13 @@ import * as T from 'three/webgpu'
 
 const ramp=T.MathUtils.smoothstep
 
-// The two rigs share landmarks in a 1.84 m bind pose. Anchor at the belt,
-// shoulder plates, knees and bracers. Only Sora wears long sleeves.
-function looseness(p:T.Vector3,sleeves:boolean){
+// The rigs share landmarks in a 1.84 m bind pose. Anchor at the belt,
+// shoulder plates, knees and bracers. Sora and Aya wear long sleeves, given as
+// the distance from the spine to the cuff. Zero leaves the arms bare.
+function looseness(p:T.Vector3,cuff:number){
   const x=Math.abs(p.x)/1.84,y=p.y/1.84
   if(x>.146&&y>.65){
-    return sleeves?.46*ramp(x,.164,.215)*(1-ramp(x,.25,.302)):0
+    return cuff?.46*ramp(x,.164,.215)*(1-ramp(x,cuff-.052,cuff)):0
   }
   if(y>.58)return .32*ramp(y,.596,.67)*(1-ramp(y,.69,.767))*(1-ramp(x,.083,.12))
   if(y<.393)return .46*ramp(y,.27,.325)*(1-ramp(y,.356,.393))
@@ -24,7 +25,7 @@ type Particle=ReturnType<typeof particle>
 
 // Use the textured surface itself as the cloth. UV seams share one particle.
 // Each edge follows the posed length so a folded knee doesn't pull the belt.
-export function garment(mesh:T.SkinnedMesh,sleeves:boolean){
+export function garment(mesh:T.SkinnedMesh,cuff:number){
   const geo=mesh.geometry
   const source=geo.getAttribute('position'),normals=geo.getAttribute('normal')
   // Meshopt stores signed normalized positions. Cloth offsets can cross ±1
@@ -50,7 +51,7 @@ export function garment(mesh:T.SkinnedMesh,sleeves:boolean){
     let node=unique.get(key)
     if(node)node.indices.push(i)
     else{
-      node=particle(p,i,looseness(anatomical.copy(p).applyMatrix4(bind),sleeves))
+      node=particle(p,i,looseness(anatomical.copy(p).applyMatrix4(bind),cuff))
       unique.set(key,node)
     }
     node.normal.add(new T.Vector3().fromBufferAttribute(normals,i))

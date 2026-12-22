@@ -1,4 +1,65 @@
 {
+  "aya": {
+    "bytes": 5262658,
+    "candidates": [
+      ".lab/media/aya/0.png"
+    ],
+    "cost": 0.05068,
+    "file": "design/reference/aya.png",
+    "hash": "4d435d004bb997ea",
+    "kind": "images",
+    "model": "google:nano-banana@2.1",
+    "picked": 0,
+    "post": "1276038d4f4fdbe1",
+    "provider": "runware",
+    "seed": 644263176,
+    "seeds": [
+      644263176
+    ]
+  },
+  "aya-body": {
+    "bytes": 4902940,
+    "candidates": [
+      ".lab/media/aya-body/0.glb"
+    ],
+    "cost": 0.3,
+    "file": "assets/generated/aya-body.glb",
+    "hash": "eda8b6198907bf20",
+    "kind": "models",
+    "model": "tripo:v3.1@0",
+    "picked": 0,
+    "post": "bb045ab46d4bebfa",
+    "provider": "runware",
+    "seed": 9544469,
+    "seeds": [
+      9544469
+    ],
+    "sheet": ".lab/media/aya-body.png",
+    "size": [
+      0.195,
+      0.873,
+      1
+    ],
+    "tris": 23940
+  },
+  "aya-rig": {
+    "bytes": 4382024,
+    "candidates": [
+      ".lab/media/aya-rig/0.png"
+    ],
+    "cost": 0.05233,
+    "file": "design/reference/aya-rig.png",
+    "hash": "2ab21f1edc11afc5",
+    "kind": "images",
+    "model": "google:nano-banana@2.1",
+    "picked": 0,
+    "post": "1276038d4f4fdbe1",
+    "provider": "runware",
+    "seed": 510772867,
+    "seeds": [
+      510772867
+    ]
+  },
   "ren": {
     "bytes": 5337315,
     "candidates": [

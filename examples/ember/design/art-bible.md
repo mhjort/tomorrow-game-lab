@@ -9,6 +9,8 @@ These full-body portraits set the final modeling, material and lighting standard
 | ![Ren in crimson and antique gold](reference/ren.png) | ![Sora in turquoise and silver](reference/sora.png) |
 | Broad arms, exposed upper arms, red-laced shoulder plates, charcoal crossover tunic, bronze diamond clasp and two crimson scarf tails. | Fitted indigo sleeves, blue lacquer plates with silver edges, wrapped forearms, teal diagonal binding, silver diamond clasp and two turquoise scarf tails. |
 
+[Aya · alternate player](reference/aya.png) has an uncovered face, silver bun, embroidered plum sleeves, ivory lapels and a gold moon clasp. Check these against her [rigging pose](reference/aya-rig.png) and the C switch at gameplay scale.
+
 ### Review the playable models
 
 - Compare each model in a three-quarter view at the same head-to-sole height as its portrait. Check head size, shoulder width, hand anatomy, tapered calves and planted feet.

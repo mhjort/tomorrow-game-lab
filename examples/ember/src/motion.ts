@@ -8,11 +8,12 @@ function smooth(x:number){
   return u*u*(3-2*u)
 }
 export function motion(x:number){
-  return {x,guard:0,walk:0,travel:0,fall:0,age:0,phase:.5,weightShift:0,sway:0,impact:0,stun:0,move:'',weight:0,recoil:0,
+  return {x,guard:0,walk:0,travel:0,fall:0,age:0,phase:.5,weightShift:0,sway:0,height:0,drift:0,sink:0,sinkVelocity:0,vary:[0,0,0],impact:0,stun:0,move:'',weight:0,recoil:0,
     cloth:[0,1].map(tail=>Array.from({length:segments+1},(_,i)=>({
       x:-i*(tail?5.8:7.4),y:-i*(tail?2.4:.9),angle:tail?-.42:-.16,velocity:0
     })))}
 }
+const fraction=(x:number)=>x-Math.floor(x)
 export type Motion=ReturnType<typeof motion>
 
 // A damped hinge at each link transmits neck movement down the silk.
@@ -46,6 +47,19 @@ export function animate(m:Motion,f:Fighter,d:number,time:number,finished:boolean
   m.stun=f.stun
   m.recoil+=.52*(m.impact-m.recoil)
   m.impact*=.84
+  const climb=f.height-m.height
+  if(f.jump===1){
+    // No two leaps match: tuck, trailing heel and arm float each differ a little.
+    m.vary=[12.9898,78.233,37.719].map(k=>2*fraction(Math.sin(time*k+f.x*.137)*43758.5453)-1)
+  }
+  m.drift+=f.height?.2*(dx-m.drift):-.13*m.drift
+  // Touchdown hands the fall to a damped spring in the knees. It outlasts the
+  // rules' landing, so she is still settling when control returns.
+  if(m.height&&!f.height)m.sinkVelocity+=Math.min(19,m.height+6)
+  m.sinkVelocity+=-.085*m.sink-.33*m.sinkVelocity
+  m.sink+=m.sinkVelocity
+  if(!f.jump&&Math.abs(m.sink)+Math.abs(m.sinkVelocity)<.01)m.sink=m.sinkVelocity=0
+  m.height=f.height
   if(!f.hp)m.fall=Math.min(36,m.fall+1)
   if(f.move&&f.hp&&!f.stun&&!finished){
     m.age=f.age;m.move=f.move;m.weight=1
@@ -58,7 +72,8 @@ export function animate(m:Motion,f:Fighter,d:number,time:number,finished:boolean
   const impulse=Math.max(-.9,Math.min(.6,dx*.076))+.22*j+.34*k-.32*m.recoil
   for(const [tail,nodes] of m.cloth.entries()){
     const length=tail?6.35:7.7
-    const base=tail?-.47:-.14
+    // Silk streams down on the way up and lifts on the way down.
+    const base=(tail?-.47:-.14)-Math.max(-.6,Math.min(.6,climb*.05))
     nodes[0]!.angle=base+impulse
     for(let i=1;i<=segments;i++){
       const n=nodes[i]!,p=nodes[i-1]!
@@ -117,8 +132,19 @@ export function footwork(m:Motion,front:boolean){
   return {slide:slide*weight,lift:lift*(front?5:3.5),roll:lift*Math.cos(Math.PI*t)*.075}
 }
 
+// Rise and fall use different shapes, and no two parts peak together. The boots
+// stay on the boards while the legs drive the hips up, then each knee follows.
 export function jumpPose(f:Fighter){
-  const tuck=smooth(f.height/125)
-  const land=f.jump>40?Math.sin((f.jump-40)*Math.PI/7):0
-  return {tuck,land}
+  const t=f.jump
+  const to=(start:number,end:number)=>t?smooth((t-start)/(end-start)):0
+  const load=to(0,2.5)*(1-to(3,8))
+  const launch=to(2,6)*(1-to(9,18))
+  const front=to(5,14)*(1-to(21,35))
+  const rear=to(9,19)*(1-to(26,38))
+  const float=to(13,24)*(1-to(33,45))
+  const trail=to(5,13)*(1-to(20,30))
+  const lead=to(24,33)*(1-to(35,40))
+  const land=t>40?Math.sin((t-40)*Math.PI/7):0
+  return {load,launch,front,rear,float,trail,lead,land,
+    plantFront:t?1-to(3,7):0,plantRear:t?1-to(5,10):0}
 }

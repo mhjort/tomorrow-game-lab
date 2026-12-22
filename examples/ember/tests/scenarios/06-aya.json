@@ -1,0 +1,12 @@
+{"name":"aya","description":"Compare both fighters, then check Aya's guard, kick, recovery and painted view.","steps":[
+  {"step":12},{"screenshot":"ren-ready"},
+  {"key":"KeyC","steps":1},{"assert":"state.aya && state.phase === 'ready'"},{"screenshot":"aya-ready"},
+  {"key":"KeyL","steps":9},{"screenshot":"aya-guard"},
+  {"step":6},{"key":"KeyK","steps":9},{"screenshot":"aya-load"},
+  {"step":6},{"assert":"state.player.move === 'kick'"},{"screenshot":"aya-kick"},
+  {"step":6},{"screenshot":"aya-retract"},
+  {"step":24},{"assert":"state.player.move === ''"},{"screenshot":"aya-recover"},
+  {"key":"KeyR","steps":1},{"key":"KeyV","steps":1},{"assert":"state.aya && state.graphics === '2D'"},{"screenshot":"aya-painted"},
+  {"key":"KeyC","steps":1},{"assert":"!state.aya"},{"screenshot":"ren-painted"},
+  {"key":"KeyV","steps":1},{"assert":"!state.aya && state.graphics === '3D'"}
+]}

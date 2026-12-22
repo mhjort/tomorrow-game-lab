@@ -8,5 +8,8 @@
   {"keyUp":["KeyW"]},{"key":"KeyR","steps":1},{"key":"KeyD","steps":45},
   {"key":"ArrowUp","steps":24},{"assert":"state.cpu.move === 'kick' && state.cpu.age === 15 && state.player.hp === 100 && state.player.height > 100"},
   {"step":24},{"assert":"state.player.height === 0 && state.player.hp === 100"},
-  {"key":"KeyW","steps":5},{"key":"KeyR","steps":1},{"assert":"state.player.height === 0 && state.player.jump === 0"}
+  {"key":"KeyW","steps":5},{"key":"KeyR","steps":1},{"assert":"state.player.height === 0 && state.player.jump === 0"},
+  {"key":"KeyR","steps":1},{"key":["KeyD","KeyW"],"steps":4},{"assert":"state.player.x > 430 && state.player.x < 445"},{"screenshot":"push-off"},
+  {"step":20},{"assert":"state.player.x > 480 && state.player.x < 530"},{"screenshot":"carried"},
+  {"step":19},{"assert":"state.player.height === 0"},{"screenshot":"landing"}
 ]}

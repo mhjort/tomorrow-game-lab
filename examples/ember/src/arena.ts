@@ -111,7 +111,7 @@ function temple(scene:T.Scene){
   }
 }
 
-export function createArena(hud:T.CanvasTexture,renModel:T.Object3D,soraModel:T.Object3D){
+export function createArena(hud:T.CanvasTexture,renModel:T.Object3D,soraModel:T.Object3D,ayaModel:T.Object3D){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(39.6,16/9,1,3500)
   scene.add(camera)
   const backdrop=new T.CanvasTexture(sky)
@@ -134,7 +134,14 @@ export function createArena(hud:T.CanvasTexture,renModel:T.Object3D,soraModel:T.
   const flash=new T.PointLight(0xff7629,0,250,2)
   scene.add(flash)
   const point=new T.Vector3()
-  const drift=temple(scene),ren=warrior(scene,1,shadow,renModel),sora=warrior(scene,-1,shadow,soraModel)
+  const drift=temple(scene),sora=warrior(scene,-1,shadow,soraModel)
+  function playable(model:T.Object3D){
+    const group=new T.Group()
+    scene.add(group)
+    return {group,pose:warrior(group,1,shadow,model)}
+  }
+  const ren=playable(renModel),aya=playable(ayaModel)
+  let active=ren
   // Place the transparent interface on the camera's near plane.
   const overlay=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({
     map:hud,transparent:true,depthTest:false,depthWrite:false,fog:false
@@ -147,7 +154,11 @@ export function createArena(hud:T.CanvasTexture,renModel:T.Object3D,soraModel:T.
   function pose(s:State,player:Motion,cpu:Motion){
     const reset=s.time!==last+1
     const gap=s.cpu.x-s.player.x
-    ren(s.player,s.time,gap,player,reset)
+    const selected=s.aya?aya:ren
+    ren.group.visible=!s.aya
+    aya.group.visible=s.aya
+    selected.pose(s.player,s.time,gap,player,reset||selected!==active)
+    active=selected
     sora(s.cpu,s.time,gap,cpu,reset)
     last=s.time
   }
@@ -157,7 +168,7 @@ export function createArena(hud:T.CanvasTexture,renModel:T.Object3D,soraModel:T.
     const rise=s.player.height
     camera.position.set(mid*.85,252+rise*.55,distance+rise*.76)
     camera.lookAt(mid*.83+(s.freeze?s.freeze%2?4:-4:0),162+rise*.55,0)
-    if(last!==s.time)pose(s,player,cpu)
+    if(last!==s.time||s.aya!==(active===aya))pose(s,player,cpu)
     drift(s.time)
     camera.updateMatrixWorld()
     const x=s.hitX-640-s.direction*(s.blocked?0:s.heavy?18:23)

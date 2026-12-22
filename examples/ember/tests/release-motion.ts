@@ -12,13 +12,18 @@ import {motion} from '../src/motion.ts'
 // warrior selects the same skinned surface it animates in the browser.
 Object.assign(globalThis,{self:globalThis,createImageBitmap:async()=>({width:1,height:1})})
 
-for(const [name,side] of [['ren',1],['sora',-1]] as const){
+for(const [name,side] of [['ren',1],['aya',1],['sora',-1]] as const){
   test(name+' has no stretched triangles during idle in the optimized build',async()=>{
     const bytes=readFileSync(new URL('../dist/models/'+name+'.glb',import.meta.url))
     const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
     const {scene}=await loader.parseAsync(Uint8Array.from(bytes).buffer,'')
+    if(name==='aya'){
+      assert.equal(scene.getObjectByName('chest')?.parent?.name,'spine')
+      assert.equal(scene.getObjectByName('neck')?.parent?.name,'chest')
+      assert.equal(scene.getObjectByName('head')?.parent?.name,'neck')
+    }
     const pose=warrior(new T.Scene(),side,new T.MeshBasicMaterial(),scene)
-    const fighter={x:423,guard:false,walk:0,jump:0,height:0,stun:0,move:'',age:0,hp:100}
+    const fighter={x:423,guard:false,walk:0,jump:0,height:0,drift:0,stun:0,move:'',age:0,hp:100}
     const idle=motion(fighter.x)
     const skins:T.SkinnedMesh[]=[]
     scene.traverse(o=>{
@@ -39,9 +44,9 @@ for(const [name,side] of [['ren',1],['sora',-1]] as const){
       const position=mesh.geometry.getAttribute('position')
       for(let i=0;i<position.count;i++){
         const p=new T.Vector3().fromBufferAttribute(position,i).applyMatrix4(bind)
-        if(Math.abs(p.x)<.065 && p.z>.12 && p.y>1.572 && p.y<1.705)mask.set(i,p)
+        if(name==='aya'?p.z>.085 && p.y>1.575 && p.y<1.72:Math.abs(p.x)<.065 && p.z>.12 && p.y>1.572 && p.y<1.705)mask.set(i,p)
       }
-      assert.ok([...mask.values()].some(p=>p.y<1.60),'sample the chin')
+      assert.ok([...mask.values()].some(p=>p.y<(name==='aya'?1.63:1.60)),'sample the chin')
       assert.ok([...mask.values()].some(p=>p.y>1.66),'sample the nose')
       return {mesh,index,points,mask}
     })
@@ -56,7 +61,7 @@ for(const [name,side] of [['ren',1],['sora',-1]] as const){
         for(const [i,start] of mask){
           offset.subVectors(points[i]!,origin)
           if(!tick)start.copy(offset)
-          assert.ok(start.distanceTo(offset)<.01, `${name} mask drift at tick ${tick}, vertex ${i}`)
+          assert.ok(start.distanceTo(offset)<.01, `${name} face drift at tick ${tick}, vertex ${i}`)
         }
         for(let i=0;i<index.count;i++){
           const a=index.getX(i),b=index.getX(i%3===2?i-2:i+1)

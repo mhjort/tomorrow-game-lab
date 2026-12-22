@@ -30,11 +30,13 @@ flat.onclick=()=>choose(false)
 depth.onclick=()=>choose(true)
 
 function fighter(x:number){
-  return {x,hp:100,guard:false,stun:0,move:'',age:0,walk:0,jump:0,height:0}
+  return {x,hp:100,guard:false,stun:0,move:'',age:0,walk:0,jump:0,height:0,drift:0}
 }
 export type Fighter=ReturnType<typeof fighter>
-function initial(){
-  return {player:fighter(423),cpu:fighter(857),phase:'ready',time:0,clock:0,
+const fighterButton=document.querySelector<HTMLButtonElement>('#fighter')!
+fighterButton.onclick=()=>input({type:'down',code:'KeyC'})
+function initial(aya=false){
+  return {aya,player:fighter(423),cpu:fighter(857),phase:'ready',time:0,clock:0,
     airContact:false,airImpact:false,freeze:0,fx:0,hitSeed:0,direction:1,heavy:false,hitX:0,hitY:0,blocked:false}
 }
 export type State=ReturnType<typeof initial>
@@ -55,8 +57,13 @@ function sound(start:number,end:number,duration:number){
 }
 function input(a:Action):false|void{
   if(a.type==='down'&&a.code==='KeyV'){choose(!mode3D);return}
+  if(a.type==='down'&&a.code==='KeyC'){
+    s.aya=!s.aya
+    fighterButton.setAttribute('aria-pressed',String(s.aya))
+    return
+  }
   if(a.type==='reset'||(a.type==='down'&&a.code==='KeyR')){
-    jumpPressed=false;keys.clear();s=initial();renMotion=motion(s.player.x);soraMotion=motion(s.cpu.x);return
+    jumpPressed=false;keys.clear();s=initial(s.aya);renMotion=motion(s.player.x);soraMotion=motion(s.cpu.x);return
   }
   if(a.type==='up'){keys.delete(a.code);return}
   if(a.code==='KeyW'||a.code==='ArrowUp'){
@@ -129,6 +136,10 @@ function update(){
   if(mode3D)arena.pose(s,renMotion,soraMotion)
 }
 function advanceJump(f:Fighter,dir:number){
+  // A run carries into the leap. Steering bends the arc instead of switching it.
+  if(!f.jump)f.drift=dir*4.6
+  else if(dir)f.drift+=.4*(dir*4.6-f.drift)
+  else f.drift*=.965
   // Forty fixed ticks of flight, followed by a short landing compression.
   f.jump++
   if(f.jump>=47)f.jump=0
@@ -148,7 +159,7 @@ function advanceJump(f:Fighter,dir:number){
   f.walk=0
   f.guard=false
   if(f.stun)f.stun--
-  else if(f.height)f.x+=dir*4.2
+  else if(f.height)f.x+=f.drift
 }
 function fight(){
   const {player:p,cpu:c}=s,gap=c.x-p.x,t=++s.clock
@@ -175,7 +186,7 @@ function fight(){
 const loading=createLoadingScreen()
 const [{renderer,backend},models]=await loading.parallel('Loading fighters…',[
   {weight:.2,run:()=>createRenderer({container:document.querySelector<HTMLElement>('#stage')!})},
-  {weight:.8,run:progress=>loadModels(['ren','sora'],progress)}
+  {weight:.8,run:progress=>loadModels(['ren','sora','aya'],progress)}
 ])
 renderer.setPixelRatio(1);renderer.setSize(surface.width,surface.height,false)
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,10)
@@ -183,7 +194,7 @@ camera.position.z=1
 const texture=new T.CanvasTexture(surface)
 texture.colorSpace=T.SRGBColorSpace;texture.generateMipmaps=false;texture.minFilter=T.LinearFilter
 scene.background=texture
-const arena=createArena(texture,models.ren!,models.sora!)
+const arena=createArena(texture,models.ren!,models.sora!,models.aya!)
 function render(){
   if(mode3D){
     arena.draw(renderer,s,renMotion,soraMotion)

@@ -13,7 +13,7 @@ test('cloth moves under acceleration and keeps UV duplicates together and belt a
   const mesh=new T.SkinnedMesh(geo),bone=new T.Bone()
   mesh.add(bone)
   mesh.bind(new T.Skeleton([bone]))
-  const simulate=garment(mesh,true)
+  const simulate=garment(mesh,.302)
   const pos=geo.getAttribute('position')
   simulate(0,true,false)
   bone.position.x=9
@@ -56,7 +56,7 @@ test('compressed rig keeps the hood pinned and simulates the coat in model coord
   mesh.add(bone)
   const decode=new T.Matrix4().makeScale(.92,.92,.92).setPosition(0,.92,0)
   mesh.bind(new T.Skeleton([bone],[decode]),new T.Matrix4())
-  const simulate=garment(mesh,false)
+  const simulate=garment(mesh,0)
   const pos=geo.getAttribute('position')
   assert.ok(pos.array instanceof Float32Array)
   simulate(0,true,false)

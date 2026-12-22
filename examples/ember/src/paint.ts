@@ -121,8 +121,8 @@ backdrop()
 c=surface.getContext('2d')!
 c.scale(1.5,1.5)
 // Local coordinates are relative to the hips, facing right.
-function ninja(f:Fighter,d:number,time:number){
-  const silk=d===1?red:jade,shade=d===1?'#8a1432':'#076379'
+function ninja(f:Fighter,d:number,time:number,aya=false){
+  const silk=aya?'#ce91ff':d===1?red:jade,shade=aya?'#643193':d===1?'#8a1432':'#076379'
   const air=f.move==='airKick',k=air||f.move==='kick',a=k?15:7
   const pose=airKickPose(f.age,air?1:0)
   const reach=air?pose.extension:f.move?Math.max(0,Math.min(1,(f.age-a+5)/4,(a+11-f.age)/8)):0
@@ -130,8 +130,9 @@ function ninja(f:Fighter,d:number,time:number){
   const jab=k?0:reach,kick=k?reach:0
   const step=Math.sin(f.walk),breathe=Math.sin(time*.068+d)*3
   const hurt=f.stun/18,down=f.hp?0:1
-  const {tuck,land}=jumpPose(f)
-  const hip=452+12*land+breathe+coil*8+Math.abs(step)*6
+  const {front:tuck,land}=jumpPose(f)
+  const poise=aya?(1-jab)*(1-kick):0
+  const hip=452-poise*(5+3*Math.sin(time*.042+1.6)-8*Number(f.guard))+12*land+breathe+coil*8+Math.abs(step)*6
   c.save();c.translate(f.x,0);c.scale(d,1)
   c.save();c.scale(1-.24*tuck,1)
   oval('#07041391',0,580,139,14)
@@ -144,10 +145,10 @@ function ninja(f:Fighter,d:number,time:number){
   function limb(x:number,y:number,u:number,v:number,w:number,armor=false){
     c.save();c.translate(x,y);c.rotate(Math.atan2(v-y,u-x))
     const l=Math.hypot(u-x,v-y)
-    c.scale(l/100,w/20)
+    c.scale(l/100,w/(aya?24:20))
     oval(black,0,0,18,20)
     path(black,'M-6 -19 L31 -24 87 -16 107 -11 108 12 70 17 45 24 6 19Z')
-    path(armor?'#514352':'#333044','M-4 -16 L31 -21 88 -14 40 -10 14 2Z')
+    path(aya&&!armor&&w===17?'#733d72':armor?'#514352':'#333044','M-4 -16 L31 -21 88 -14 40 -10 14 2Z')
     path('#231c32','M4 13 L72 -7 48 10 92 3 55 17Z')
     path('#ffb771','M0 -17 L33 -23 77 -17 29 -19Z')
     if(armor){
@@ -164,8 +165,8 @@ function ninja(f:Fighter,d:number,time:number){
   function leg(front:boolean){
     const side=front?1:-1,r=front?kick:0
     const fold=tuck*(1-r)
-    const x=side*(78+step*23)+r*(air?73:119)-(front?21*pose.load:43*pose.sweep)-(front?38:14)*fold
-    const y=114-(front?32*pose.load+18*pose.recover:45*pose.sweep)-(front?68:34)*fold-(hip-452)-r*(159-.45*f.height)-Math.max(0,step*side)*20
+    const x=side*(78+step*23)-poise*(front?10:6)+r*(air?73:119)-(front?21*pose.load:43*pose.sweep)-(front?38:14)*fold
+    const y=114-(aya?(front?13*coil:19*fold+17*pose.sweep):0)-(front?32*pose.load+18*pose.recover:45*pose.sweep)-(front?68:34)*fold-(hip-452)-r*(159-.45*f.height)-Math.max(0,step*side)*20
     const knee=front?76+32*r+8*tuck: -48+step*14+38*tuck-26*pose.sweep
     const h=(front?40:59)-(front?32*pose.load:28*pose.sweep)-(front?63:8)*fold-r*(80-.2*f.height)-(front?coil*46:0)
     limb(side*9,0,knee,h,29)
@@ -177,14 +178,14 @@ function ninja(f:Fighter,d:number,time:number){
   }
   leg(false);leg(true)
   c.translate(jab*28-hurt*14,0)
-  c.rotate(jab*.18+.11*tuck+.08*land-(air?0:kick*.38)+pose.lean-hurt*.34-coil*.13)
+  c.rotate(-.11*poise+jab*.18+.11*tuck+.08*land-(air?0:kick*.38)+pose.lean-hurt*.34-coil*.13)
   function arm(front:boolean){
     const g=Number(f.guard)
     const x=front? -17:28,y=front?-85:-90
-    const elbow=front?11+46*jab-73*pose.sweep:68+17*pose.sweep
+    const elbow=-12*poise+(front?11+46*jab-73*pose.sweep:68+17*pose.sweep)
     const ey=front?-45-51*jab-37*g+4*pose.sweep:-54-26*g
-    const fist=front?48+72*jab-145*pose.sweep:92-29*g+23*pose.sweep
-    const fy=front?-83-16*jab-48*g+90*pose.sweep:-96-31*g
+    const fist=poise*(front?-15:10-28*g)+(front?48+72*jab-145*pose.sweep:92-29*g+23*pose.sweep)
+    const fy=poise*(front?-19:18)*(1-g)+(front?-83-16*jab-48*g+90*pose.sweep:-96-31*g)
     limb(x,y,elbow,ey,17)
     limb(elbow,ey,fist,fy,13,true)
     c.save();c.translate(fist,fy)
@@ -197,27 +198,51 @@ function ninja(f:Fighter,d:number,time:number){
   const flutter=Math.sin(time*.09)*10
   path(shade,`M19 -114 Q-43 -123 -85 -85 T-165 ${-94+flutter} Q-94 -42 -48 -87 L11 -103Z`)
   path(silk,`M15 -115 Q-37 -137 -88 ${-111+flutter} T-181 -124 L-156 -98 -167 -102 Q-122 ${-72+flutter} -69 -99 T13 -99Z`)
-  path(black,'M-39 17 L-26 -45 -37 -95 -4 -117 41 -108 56 -79 33 -36 32 19Z')
-  path('#393045','M-26 -95 L-10 -109 36 -101 50 -79 28 -52Z')
-  path(shade,'M-24 -106 L-6 -115 34 -49 28 -24Z')
-  path(silk,'M-17 -108 L-8 -111 32 -49Z')
-  path(black,'M31 -110 L51 -95 -12 -3 -28 -32Z')
-  path(shade,'M40 -107 L52 -96 -14 -7 -12 -33Z')
-  path(gold,'M44 -103 L46 -102 -14 -20Z')
-  path(shade,'M-29 -19 L34 -11 33 2 -33 -4 -80 63 -66 25 -109 52Z')
-  path(silk,'M-30 -20 L34 -13 34 -9 -27 -13 -88 39Z')
-  rect(gold,8,-14,15,12);rect(black,11,-11,9,6)
+  if(aya){
+    path('#341734','M-33 23 L-21 -31 -32 -90 -3 -116 38 -108 50 -75 29 -30 47 28 5 38Z')
+    path('#703864','M-30 -90 L-5 -113 38 -104 46 -74 24 -30 -18 -27Z M-18 -14 L26 -10 42 25 -32 20Z')
+    path('#ffdeae','M-9 -109 L-1 -109 16 -78 32 -105 40 -100 -6 -26 -15 -27 12 -71Z')
+    path('#49204e','M-24 -35 L31 -32 31 -10 -23 -14Z')
+    path(silk,'M-23 -29 L31 -25 30 -22Z M-23 -22 L30 -20 -21 -19Z')
+    oval(gold,18,-20,9,9);oval(shade,18,-20,6,6)
+    for(let i=0;i<6;i++)oval('#e2a2eb',-15+i*2,-7+i*4,2,3)
+  }else{
+    path(black,'M-39 17 L-26 -45 -37 -95 -4 -117 41 -108 56 -79 33 -36 32 19Z')
+    path('#393045','M-26 -95 L-10 -109 36 -101 50 -79 28 -52Z')
+    path(shade,'M-24 -106 L-6 -115 34 -49 28 -24Z')
+    path(silk,'M-17 -108 L-8 -111 32 -49Z')
+    path(black,'M31 -110 L51 -95 -12 -3 -28 -32Z')
+    path(shade,'M40 -107 L52 -96 -14 -7 -12 -33Z')
+    path(gold,'M44 -103 L46 -102 -14 -20Z')
+    path(shade,'M-29 -19 L34 -11 33 2 -33 -4 -80 63 -66 25 -109 52Z')
+    path(silk,'M-30 -20 L34 -13 34 -9 -27 -13 -88 39Z')
+    rect(gold,8,-14,15,12);rect(black,11,-11,9,6)
+  }
   // Hood, brow and folded veil
   c.save();c.translate(20,-132);c.rotate(-.8*pose.lean)
-  path(black,'M-31 16 Q-36 -30 -5 -34 Q22 -37 29 -11 L31 2 24 27 4 33Z')
-  path('#40354b','M-30 3 Q-28 -31 -4 -31 Q13 -32 23 -19 L-6 -23Z')
-  path(gold,'M-20 -24 Q4 -46 25 -17 Q4 -39 -20 -24')
-  path('#b8785c','M-3 -5 L32 -8 28 3 8 7Z')
-  path('#fff6c4','M5 -4 L20 -1 16 1 10 1Z M25 -2 L30 -6 28 -1Z')
-  path(shade,'M-18 -1 L-3 -3 13 5 29 0 30 9 23 26 5 28Z')
-  path(silk,'M-18 -1 L12 6 30 0 30 4 12 10Z M13 14 L28 8 19 16Z')
-  path('#231c31','M-29 -8 L-7 -17 30 -13 31 -7 4 -6 -21 2Z')
-  path(silk,'M-30 -9 L-9 -16 29 -14 -8 -12Z')
+  if(aya){
+    oval('#74647f',-13,-34,15,14)
+    oval('#dfd4e5',-15,-37,12,10)
+    path(gold,'M-30 -28 L0 -36 2 -30 -27 -22Z')
+    oval('#897595',-3,-5,28,30)
+    path('#cf866a','M-17 -12 L13 -25 26 -6 25 0 30 6 26 9 23 19 14 25 -8 19 -15 5Z')
+    path('#ffd2ab','M-5 -11 L12 -24 25 -7 20 1 27 6 21 9 22 17 15 23 3 15Z')
+    path(black,'M1 -4 Q8 -10 15 -5Z M0 0 L15 -1 12 4 7 4Z M21 -2 L26 -4 23 2Z')
+    path('#992d4c','M11 12 L23 11 19 15Z')
+    path('#d6c9df','M-28 1 Q-34 -40 -1 -35 Q28 -35 29 -7 Q14 -16 11 -23 Q6 -13 -10 -5 L-12 21 -20 -10Z')
+    path('#fff3ef','M-25 -9 Q-13 -33 10 -30 Q-11 -24 -25 -9 M-10 -10 L6 -29 1 -18Z')
+    oval(gold,-16,10,2,5)
+  }else{
+    path(black,'M-31 16 Q-36 -30 -5 -34 Q22 -37 29 -11 L31 2 24 27 4 33Z')
+    path('#40354b','M-30 3 Q-28 -31 -4 -31 Q13 -32 23 -19 L-6 -23Z')
+    path(gold,'M-20 -24 Q4 -46 25 -17 Q4 -39 -20 -24')
+    path('#b8785c','M-3 -5 L32 -8 28 3 8 7Z')
+    path('#fff6c4','M5 -4 L20 -1 16 1 10 1Z M25 -2 L30 -6 28 -1Z')
+    path(shade,'M-18 -1 L-3 -3 13 5 29 0 30 9 23 26 5 28Z')
+    path(silk,'M-18 -1 L12 6 30 0 30 4 12 10Z M13 14 L28 8 19 16Z')
+    path('#231c31','M-29 -8 L-7 -17 30 -13 31 -7 4 -6 -21 2Z')
+    path(silk,'M-30 -9 L-9 -16 29 -14 -8 -12Z')
+  }
   c.restore()
   path(shade,'M-30 -114 Q1 -97 47 -110 L33 -90 6 -86Z')
   path(silk,'M-28 -116 Q5 -100 46 -111 Q13 -92 -28 -116')
@@ -244,14 +269,14 @@ export function paint(s:State,depth?:{x:number,y:number,scale:number}){
     c.save();c.translate(x,y);c.rotate(i+t*.04)
     oval(i%2?'#ffcd75':'#ff5747',0,0,1+i%5,1.35);c.restore()
   }
-  ninja(s.cpu,-1,t);ninja(s.player,1,t)
+  ninja(s.cpu,-1,t);ninja(s.player,1,t,s.aya)
   impact(c,s,s.hitX,s.hitY)
   c.restore()
   hud(s)
 }
 function hud(s:State,modeShadow=false){
   for(const d of [1,-1]){
-    const p=d===1?s.player:s.cpu,color=d===1?red:jade
+    const p=d===1?s.player:s.cpu,color=d===1&&s.aya?'#ce91ff':d===1?red:jade
     c.save();c.translate(d===1?60:1220,0);c.scale(d,1)
     path(gold,'M-4 53 H521 L504 79 H12Z')
     path(black,'M0 55 H517 L502 77 H13Z')
@@ -261,13 +286,13 @@ function hud(s:State,modeShadow=false){
     for(let i=1;i<10;i++)rect('#170d2666',i*51,58,1,16)
     c.restore()
     const left=d===1
-    label(left?'R E N   /   P 1':'C P U   /   S O R A',left?66:1214,43,21,'#fff0cf',left?'left':'right')
+    label(left?(s.aya?'A Y A   /   P 1':'R E N   /   P 1'):'C P U   /   S O R A',left?66:1214,43,21,'#fff0cf',left?'left':'right')
   }
   path(gold,'M640 14 L687 61 640 108 593 61Z')
   path('#241221','M640 17 L684 61 640 105 596 61Z')
   label('∞',640,75,46,gold)
   rect('#100c19de',0,650,1280,70)
-  label('A D   Move       W ↑   Jump       J   Punch       K   Kick       L   Guard       R   Restart',564,693,21,'#ffe5b5')
+  label('A D   Move       W ↑   Jump       J   Punch       K   Kick       L   Guard       R   Restart',497,693,20,'#ffe5b5')
   if(s.phase==='ready'){
     if(modeShadow)label('E M B E R   T E M P L E',640,627,16,black)
     label('E M B E R   T E M P L E',640,626,16,gold)

@@ -1,9 +1,9 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {action,animate,motion,segments,footwork} from '../src/motion.ts'
+import {action,animate,jumpPose,motion,segments,footwork} from '../src/motion.ts'
 
 function fighter(){
-  return {x:423,hp:100,age:0,walk:0,jump:0,height:0,guard:false,stun:0,move:'kick'}
+  return {x:423,hp:100,age:0,walk:0,jump:0,height:0,drift:0,guard:false,stun:0,move:'kick'}
 }
 
 test('interrupted preparation never reaches full extension',()=>{
@@ -130,4 +130,53 @@ test('jump kick loads before extending, follows through and returns to guard',()
   assert.ok(hit.shift>0 && hit.lean<0 && hit.extension===1)
   assert.ok(follow.sweep>hit.sweep && follow.drive<hit.drive && follow.extension===1)
   assert.ok(Object.values(finish).every(value=>value===0))
+})
+
+// The flight from src/main.ts: forty ticks of arc, then seven on the ground.
+function leap(m:ReturnType<typeof motion>,start:number,dx=0){
+  const f={...fighter(),move:'',x:m.x}
+  return Array.from({length:80},(_,i)=>{
+    f.jump=i<46?i+1:0
+    const t=Math.min(1,f.jump/40)
+    f.height=132*4*t*(1-t)
+    if(f.height)f.x+=dx
+    animate(m,f,1,start+i,false)
+    return {pose:jumpPose(f),sink:m.sink,drift:m.drift,vary:[...m.vary]}
+  })
+}
+
+test('a jump pushes off, tucks one knee after the other and reaches for the ground',()=>{
+  const poses=leap(motion(423),100).map(x=>x.pose)
+  const peak=(key:'load'|'launch'|'front'|'rear'|'float'|'lead')=>{
+    const values=poses.map(p=>p[key])
+    return values.indexOf(Math.max(...values))
+  }
+  const order=[peak('load'),peak('launch'),peak('front'),peak('rear'),peak('float'),peak('lead')]
+  assert.deepEqual(order,[...order].sort((a,b)=>a-b))
+  // Rise and fall pass the same heights in different shapes.
+  assert.ok(Math.abs(poses[9]!.front-poses[29]!.front)+Math.abs(poses[9]!.rear-poses[29]!.rear)>.3)
+  assert.ok(poses[1]!.plantFront===1&&poses[4]!.plantRear===1)
+  // Everything has returned to guard when the rules let the next jump start.
+  const last=poses[45]!
+  assert.ok(Object.values(last).every(value=>Math.abs(value)<.45),JSON.stringify(last))
+  assert.ok(Object.values(poses[46]!).every(value=>value===0))
+})
+
+test('landing sinks smoothly, outlasts the landing lock and settles',()=>{
+  const sink=leap(motion(423),100).map(x=>x.sink)
+  assert.ok(sink.slice(0,39).every(x=>x===0))
+  const deepest=Math.max(...sink)
+  assert.ok(deepest>20&&deepest<45,`sinks ${deepest}`)
+  assert.ok(sink[46]!>5)
+  assert.ok(Math.abs(sink.at(-1)!)<.5)
+})
+
+test('leaps lean with their direction and never repeat exactly',()=>{
+  const forward=leap(motion(423),100,4.6),back=leap(motion(423),100,-4.6)
+  assert.ok(forward[20]!.drift>4&&back[20]!.drift<-4)
+  const m=motion(423)
+  const first=leap(m,100)[20]!.vary,second=leap(m,190)[20]!.vary
+  assert.notDeepEqual(first,second)
+  for(const v of [...first,...second])assert.ok(Math.abs(v)<=1)
+  assert.deepEqual(leap(motion(423),100)[20]!.vary,first)
 })

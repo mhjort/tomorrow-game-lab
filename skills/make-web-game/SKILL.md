@@ -70,6 +70,16 @@ tests/scenarios/   playtest scenarios (*.json) + bots/*.ts
 12. **Optimize assets** (before the first publish, once the user likes the game) — `optimize-assets`: near-lossless settings proven by identical screenshots, then one table of bigger savings for the user to pick from.
 13. **Publish** (when asked, or when the user wants a link) — `publish-web-game`: release build, GitHub Pages deploy, live-URL playtest.
 
+## Check visible changes as you work
+
+Apply this loop to follow-up edits and small fixes too. Before editing, reproduce the player's steps and identify the visible outcome they asked for. Keep a baseline screenshot or short clip when possible.
+
+After each visible change, rebuild affected assets and replay those steps in the browser with real controls. Open the captures and compare them with the baseline, the request and any supplied reference. Treat a screenshot of a reported defect as evidence of what to fix. Check every affected view, including optional characters and modes.
+
+For a new fighter, switch back and forth at the same camera distance and compare silhouette, face, costume and stance. If the brief calls for a distinct character, check that the design reads without the nameplate or a single accessory. For motion, review a clip or frame sequence from idle through the action and recovery.
+
+Fix mismatches and repeat the focused check. Repeat on the version being handed off. Say which controls and views you inspected and disclose unresolved or unverified outcomes separately from automated test results.
+
 ## Every hand-off ends with a play link
 Whenever you finish a change the user can see or feel (a new game, a fix, a tuning tweak, a new level), your final message **starts with a working local link**. Don't make the user ask where to test. Follow `references/human-review.md` §1 to start and check the server, then send:
 - the URL, plus a deep link (`?level=N`) to the part that changed
