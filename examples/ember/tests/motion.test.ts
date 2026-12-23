@@ -1,6 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {action,animate,jumpPose,motion,segments,footwork} from '../src/motion.ts'
+import {fallPose,settled} from '../src/finish.ts'
 import type {Fighter} from '../src/duel.ts'
 
 function fighter():Fighter{
@@ -28,9 +29,9 @@ test('lethal hit lands at contact, winner recovers and loser settles',()=>{
   assert.equal(action(m).k,0)
   f.hp=0;f.move=''
   for(let i=0;i<15;i++)animate(m,f,1,26+i,true)
-  assert.ok(action(m).fall>0&&action(m).fall<1)
-  for(let i=0;i<24;i++)animate(m,f,1,41+i,true)
-  assert.equal(action(m).fall,1)
+  assert.ok(fallPose(m.fall).drop>0&&fallPose(m.fall).drop<1)
+  for(let i=0;i<100;i++)animate(m,f,1,41+i,true)
+  assert.equal(m.fall,settled)
 })
 
 test('scarf links keep their lengths during sudden reversals',()=>{

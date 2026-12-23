@@ -15,7 +15,8 @@ export interface ArmPose {
   wind:number
   recoil:number
   close:number
-  fall:number
+  /** Overrides the hands. Offset from the shoulder in fractions of height, and where the elbow points. */
+  reach?:{weight:number,hand:Vector3,elbow:Vector3,palm:number}
   time:number
   stride:number
   facing:number
@@ -105,8 +106,6 @@ export function armPose(side:number,size:number,p:ArmPose){
   const lowerRotation=align(lower,forearm,side,-.12-.55*punch+.08*block)
   // Rotate through the forearm. Keep the knuckles in line as contact nears.
   const handRotation=lowerRotation.clone().multiply(rz(-side*.045*(1-punch)))
-  const relaxed=rz(side*1.02)
-  const bent=rx(-.24).multiply(relaxed)
   if(p.aya){
     // Thumbs up in guard, palm down at full extension. Spread the turn over
     // the shoulder, forearm and wrist, as the radius rolls around the ulna.
@@ -120,9 +119,20 @@ export function armPose(side:number,size:number,p:ArmPose){
       .multiply(new Quaternion().setFromAxisAngle(lower.clone().normalize(),-side*.2*palm))
       .multiply(rz(-side*cock))
   }
-  return {
-    upper:upperRotation.slerp(relaxed,p.fall),
-    lower:lowerRotation.slerp(bent,p.fall),
-    hand:handRotation.slerp(bent,p.fall)
+  if(p.reach?.weight){
+    const {weight,hand,elbow,palm}=p.reach
+    const line=hand.clone()
+    const span=MathUtils.clamp(line.length(),.1,a+b-.001)
+    line.normalize()
+    const out=elbow.clone().addScaledVector(line,-elbow.dot(line)).normalize()
+    const near=(a*a+span*span-b*b)/(2*span)
+    const top=line.clone().multiplyScalar(near).addScaledVector(out,Math.sqrt(Math.max(0,a*a-near*near)))
+    const rest=line.clone().multiplyScalar(span).sub(top)
+    const hinge=line.clone().cross(out).negate()
+    const twist=-side*palm
+    upperRotation.slerp(hinged(upper,top,hinge,twist*.15),weight)
+    lowerRotation.slerp(hinged(lower,rest,hinge,twist*.7),weight)
+    handRotation.slerp(hinged(lower,rest,hinge,twist),weight)
   }
+  return {upper:upperRotation,lower:lowerRotation,hand:handRotation}
 }

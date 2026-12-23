@@ -8,6 +8,7 @@ import {paint, surface} from './paint.ts'
 import {createLoadingScreen} from './engine/loading.ts'
 import {loadModels} from './engine/assets.ts'
 import {animate,motion} from './motion.ts'
+import {landing} from './finish.ts'
 import {createArena} from './arena.ts'
 import {TEST_MODE} from './engine/renderer.ts'
 
@@ -35,7 +36,7 @@ export type Action={type:'down'|'up',code:string}|{type:'reset'}
 let s=initial()
 let renMotion=motion(s.player.x),soraMotion=motion(s.cpu.x)
 const keys=new Set<string>()
-let jumpPressed=false
+let jumpPressed=false,lastFall=0
 let audio:AudioContext|undefined
 function sound(start:number,end:number,duration:number){
   if(!audio)return
@@ -79,8 +80,13 @@ function update(){
   if(!moved)return
   if(s.phase==='fight')jumpPressed=false
   const finished=s.phase!=='fight'
-  animate(renMotion,s.player,1,s.time,finished)
-  animate(soraMotion,s.cpu,-1,s.time,finished)
+  animate(renMotion,s.player,1,s.time,finished,s.phase==='Victory')
+  animate(soraMotion,s.cpu,-1,s.time,finished,s.phase==='Defeat')
+  // The body lands in two beats: hips, then back.
+  const fallen=s.phase==='Victory'?soraMotion.fall:s.phase==='Defeat'?renMotion.fall:0
+  if(fallen!==lastFall&&fallen===landing.hips)sound(105,32,.2)
+  if(fallen!==lastFall&&fallen===landing.back)sound(82,26,.3)
+  lastFall=fallen
   if(mode3D)arena.pose(s,renMotion,soraMotion)
 }
 const loading=createLoadingScreen()
@@ -100,7 +106,7 @@ function render(){
     arena.draw(renderer,s,renMotion,soraMotion)
     return
   }
-  paint(s);texture.needsUpdate=true
+  paint(s,{player:renMotion,cpu:soraMotion});texture.needsUpdate=true
   renderer.render(scene,camera)
 }
 const loop=createLoop({renderer,update,render})

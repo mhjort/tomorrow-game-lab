@@ -5,7 +5,7 @@ import {armBind,armPose,type ArmPose} from '../src/arms.ts'
 
 function pose(jab=0,guard=0,kick=0):ArmPose{
   const chest=new Quaternion().setFromEuler(new Euler(.16+.22*jab-.46*kick,-.83+1.16*jab+.2*kick,-.08*jab,'YXZ'))
-  return {chest,jab,guard,kick,wind:0,recoil:0,close:0,fall:0,time:0,stride:0,facing:1}
+  return {chest,jab,guard,kick,wind:0,recoil:0,close:0,time:0,stride:0,facing:1}
 }
 
 function joints(side:number,p:ArmPose){

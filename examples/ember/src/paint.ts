@@ -1,4 +1,5 @@
-import {airKickPose,jumpPose} from './motion.ts'
+import {airKickPose,jumpPose,type Motion} from './motion.ts'
+import {cheerPose,fallPose,type Hero} from './finish.ts'
 import {impact} from './impact.ts'
 import type {State,Fighter} from './duel.ts'
 import {createRng} from './engine/testHooks.ts'
@@ -121,27 +122,34 @@ backdrop()
 c=surface.getContext('2d')!
 c.scale(1.5,1.5)
 // Local coordinates are relative to the hips, facing right.
-function ninja(f:Fighter,d:number,time:number,aya=false){
+function ninja(f:Fighter,d:number,time:number,m:Motion,aya=false){
   const silk=aya?'#ce91ff':d===1?red:jade,shade=aya?'#643193':d===1?'#8a1432':'#076379'
   const air=f.move==='airKick',k=air||f.move==='kick',a=k?15:7
-  const pose=airKickPose(f.age,air?1:0)
-  const reach=air?pose.extension:f.move?Math.max(0,Math.min(1,(f.age-a+5)/4,(a+11-f.age)/8)):0
-  const coil=!air&&f.move&&f.age<a?Math.sin(f.age/a*Math.PI):0
+  const pose=airKickPose(f.age,air?m.weight:0)
+  // After the last blow the attack fades with the shared motion state.
+  const fade=f.move?m.weight:1
+  const reach=fade*(air?pose.extension:f.move?Math.max(0,Math.min(1,(f.age-a+5)/4,(a+11-f.age)/8)):0)
+  const coil=!air&&f.move&&f.age<a?fade*Math.sin(f.age/a*Math.PI):0
   const jab=k?0:reach,kick=k?reach:0
   const step=Math.sin(f.walk),breathe=Math.sin(time*.068+d)*3
-  const hurt=f.stun/18,down=f.hp?0:1
+  const hero:Hero=aya?'aya':d===1?'ren':'sora'
+  const down=m.fall?fallPose(m.fall):undefined,limp=down?.weight??0
+  const cheer=m.cheer?cheerPose(hero,m.cheer,m.cheerSeed):undefined,joy=cheer?.weight??0
+  const mix=(a:number,b:number,u:number)=>a+(b-a)*u
+  const hurt=(1-limp)*f.stun/18
   const {front:tuck,land}=jumpPose(f)
   const poise=aya?(1-jab)*(1-kick):0
-  const hip=452-poise*(5+3*Math.sin(time*.042+1.6)-8*Number(f.guard))+12*land+breathe+coil*8+Math.abs(step)*6
+  const standing=452-poise*(5+3*Math.sin(time*.042+1.6)-8*Number(f.guard))+12*land+breathe+coil*8+Math.abs(step)*6
+  const hip=down?mix(standing,559,down.drop)-down.rebound:mix(standing,440+(cheer?.dip??0)-breathe*.4,joy)
   c.save();c.translate(f.x,0);c.scale(d,1)
-  c.save();c.scale(1-.24*tuck,1)
+  c.save();c.translate(down?down.travel-20*down.drop:0,0)
+  c.scale((1-.24*Math.max(tuck,(cheer?.hop??0)/132))*(1+.35*(down?.drop??0)),1)
   oval('#07041391',0,580,139,14)
   oval('#080515b8',0,580,98,8)
   c.restore()
-  c.translate(0,hip+down*90-f.height)
-  c.rotate(-down*1.52)
+  const shift=(cheer?.shift??0)*joy
+  c.translate(down?.travel??shift,hip-f.height-(cheer?.hop??0))
   c.translate(pose.shift,9*pose.load-5*pose.drive)
-  if(down)c.scale(.69,1)
   function limb(x:number,y:number,u:number,v:number,w:number,armor=false){
     c.save();c.translate(x,y);c.rotate(Math.atan2(v-y,u-x))
     const l=Math.hypot(u-x,v-y)
@@ -171,9 +179,27 @@ function ninja(f:Fighter,d:number,time:number,aya=false){
     const y=114-62*chamber-(aya?(front?13*coil*(k?0:1):19*fold+17*pose.sweep):0)-(front?32*pose.load+18*pose.recover:45*pose.sweep)-(front?68:34)*fold-(hip-452)-r*(159-.45*f.height)-Math.max(0,step*side)*20
     const knee=front?76+32*r+8*tuck: -48+step*14+38*tuck-26*pose.sweep
     const h=(front?40:59)-(front?32*pose.load:28*pose.sweep)-(front?63:8)*fold-r*(80-.2*f.height)-(front?coil*46:0)
-    limb(side*9,0,knee,h,29)
-    limb(knee,h,x,y,18,true)
-    c.save();c.translate(x,y);c.rotate(-r*(air?.96:1.32)+.36*fold)
+    let kx=knee,ky=h,fx=x,fy=y,roll=-r*(air?.96:1.32)+.36*fold
+    if(cheer){
+      const gather=front?cheer.front:cheer.rear
+      fx=mix(x,side*34-shift,gather)
+      fy=mix(y,566-hip-(front?cheer.frontLift+8*cheer.tuck:cheer.rearLift+22*cheer.tuck),joy)
+      kx=mix(knee,side*24+7-shift/2,gather);ky=mix(h,fy*.5,joy)
+      roll+=.4*cheer.tuck
+    }
+    if(down){
+      // Solve the knee between the sinking hips and the planted, then sliding, boot.
+      const planted=side*78-down.travel
+      fx=mix(x,mix(Math.min(planted,118),front?124:112,down.slide),limp)
+      fy=mix(y,566+6*down.drop-hip-(front?down.kickNear:down.kickFar),limp)
+      const span=Math.min(126,Math.hypot(fx,fy)),bend=Math.sqrt(63**2-(span/2)**2)*(1-.75*down.slide)
+      const n=Math.hypot(fx,fy)
+      kx=mix(knee,fx/2+fy/n*bend,limp);ky=mix(h,fy/2-fx/n*bend,limp)
+      roll=mix(roll,down.toes,limp)
+    }
+    limb(side*9,0,kx,ky,29)
+    limb(kx,ky,fx,fy,18,true)
+    c.save();c.translate(fx,fy);c.rotate(roll)
     path(black,'M-17 -10 L10 -13 21 1 36 6 39 15 -20 15Z')
     path('#665062','M9 -11 L19 2 35 6 16 6Z')
     rect(shade,-17,11,54,3);c.restore()
@@ -181,6 +207,8 @@ function ninja(f:Fighter,d:number,time:number,aya=false){
   leg(false);leg(true)
   c.translate(jab*28-hurt*14,0)
   c.rotate(-.11*poise+jab*.18+.11*tuck+.08*land-(air?0:kick*.38)+pose.lean-hurt*.34-coil*.13)
+  // Shoulders hinge at the belt. Hands below are drawn in this turned frame.
+  c.rotate(down?down.chest*limp:cheer?cheer.lean*joy:0)
   function arm(front:boolean){
     const g=Number(f.guard)
     const x=front? -17:28,y=front?-85:-90
@@ -188,18 +216,42 @@ function ninja(f:Fighter,d:number,time:number,aya=false){
     const ey=front?-45-51*jab-37*g+4*pose.sweep:-54-26*g
     const fist=poise*(front?-15:10-28*g)+(front?48+72*jab-145*pose.sweep:92-29*g+23*pose.sweep)
     const fy=poise*(front?-19:18)*(1-g)+(front?-83-16*jab-48*g+90*pose.sweep:-96-31*g)
-    limb(x,y,elbow,ey,17)
-    limb(elbow,ey,fist,fy,13,true)
-    c.save();c.translate(fist,fy)
+    let ex=elbow,eh=ey,gx=fist,gy=fy
+    if(cheer){
+      const [out,up,forward]=front?cheer.near:cheer.far
+      // The painting is side on. Fan the outward reach along the picture instead.
+      const tx=x+(front?-1:1)*out*250+forward*120,ty=y-up*300
+      gx=mix(fist,tx,joy);gy=mix(fy,ty,joy)
+      ex=mix(elbow,(x+tx)/2+(front?-1:1)*(up>0?14:26),joy);eh=mix(ey,(y+ty)/2+(up>0?4:16),joy)
+    }
+    if(down){
+      // Trail above the body, then slap flat beside it.
+      const u=down.slap,tx=x+mix(58,front?4:-13,u),ty=y+mix(-52,front?88:-66,u)
+      gx=mix(fist,tx+down.armBounce,down.fling);gy=mix(fy,ty,down.fling)
+      ex=mix(elbow,(x+tx)/2+mix(16,-8,u),down.fling);eh=mix(ey,(y+ty)/2,down.fling)
+    }
+    limb(x,y,ex,eh,17)
+    limb(ex,eh,gx,gy,13,true)
+    c.save();c.translate(gx,gy)
     path(black,'M-14 -7 L-5 -16 11 -14 17 -8 16 8 6 14 -11 11Z')
     path('#776071','M-9 -9 L-4 -14 10 -12 15 -7 2 -9Z')
     for(let i=0;i<3;i++)rect('#453446',6,-6+i*5,9,2)
     c.restore()
   }
   arm(false)
-  const flutter=Math.sin(time*.09)*10
-  path(shade,`M19 -114 Q-43 -123 -85 -85 T-165 ${-94+flutter} Q-94 -42 -48 -87 L11 -103Z`)
-  path(silk,`M15 -115 Q-37 -137 -88 ${-111+flutter} T-181 -124 L-156 -98 -167 -102 Q-122 ${-72+flutter} -69 -99 T13 -99Z`)
+  const flutter=Math.sin(time*.09)*10*(1-.8*(down?.drop??0))
+  // Loose cloth stays level as the body tips, then spreads along the boards.
+  function drape(x:number,y:number,draw:()=>void){
+    c.save()
+    if(down){
+      c.translate(x,y);c.rotate(-down.chest*limp);c.scale(1,1-.68*down.drop);c.translate(-x,-y)
+    }
+    draw();c.restore()
+  }
+  drape(0,-108,()=>{
+    path(shade,`M19 -114 Q-43 -123 -85 -85 T-165 ${-94+flutter} Q-94 -42 -48 -87 L11 -103Z`)
+    path(silk,`M15 -115 Q-37 -137 -88 ${-111+flutter} T-181 -124 L-156 -98 -167 -102 Q-122 ${-72+flutter} -69 -99 T13 -99Z`)
+  })
   if(aya){
     path('#341734','M-33 23 L-21 -31 -32 -90 -3 -116 38 -108 50 -75 29 -30 47 28 5 38Z')
     path('#703864','M-30 -90 L-5 -113 38 -104 46 -74 24 -30 -18 -27Z M-18 -14 L26 -10 42 25 -32 20Z')
@@ -216,12 +268,14 @@ function ninja(f:Fighter,d:number,time:number,aya=false){
     path(black,'M31 -110 L51 -95 -12 -3 -28 -32Z')
     path(shade,'M40 -107 L52 -96 -14 -7 -12 -33Z')
     path(gold,'M44 -103 L46 -102 -14 -20Z')
-    path(shade,'M-29 -19 L34 -11 33 2 -33 -4 -80 63 -66 25 -109 52Z')
-    path(silk,'M-30 -20 L34 -13 34 -9 -27 -13 -88 39Z')
+    drape(0,-12,()=>{
+      path(shade,'M-29 -19 L34 -11 33 2 -33 -4 -80 63 -66 25 -109 52Z')
+      path(silk,'M-30 -20 L34 -13 34 -9 -27 -13 -88 39Z')
+    })
     rect(gold,8,-14,15,12);rect(black,11,-11,9,6)
   }
   // Hood, brow and folded veil
-  c.save();c.translate(20,-132);c.rotate(-.8*pose.lean)
+  c.save();c.translate(20,-132);c.rotate(-.8*pose.lean+(down?limp*(down.head-down.chest):cheer?joy*cheer.headPitch:0))
   if(aya){
     oval('#74647f',-13,-34,15,14)
     oval('#dfd4e5',-15,-37,12,10)
@@ -254,17 +308,29 @@ function ninja(f:Fighter,d:number,time:number,aya=false){
 function label(str:string,x:number,y:number,size:number,color:string,align:CanvasTextAlign='center'){
   c.font='bold '+size+'px Georgia, serif';c.textAlign=align;c.fillStyle=color;c.fillText(str,x,y)
 }
-export function paint(s:State,depth?:{x:number,y:number,scale:number}){
+export interface Motions{player:Motion,cpu:Motion}
+export function paint(s:State,m:Motions,depth?:{x:number,y:number,scale:number,title:number,winner:number}){
   if(depth){
     c.clearRect(0,0,1280,720)
     impact(c,s,depth.x,depth.y,depth.scale)
-    hud(s,true)
+    hud(s,depth.title,depth.winner,true)
     return
   }
   c.save()
   const t=s.time
   if(s.freeze)c.translate(s.freeze%2?4:-4,2)
+  // A fighter beaten at the wall falls out of the picture. Pan to keep the body in
+  // view, and mirror the backdrop past its edge, where it is a dark pillar.
+  const over=s.phase==='Victory'||s.phase==='Defeat'
+  const reach=s.phase==='Victory'?Math.min(0,960-s.cpu.x):Math.max(0,320-s.player.x)
+  const ease=over?Math.max(0,Math.min(1,(t-s.hitSeed-4)/44)):0
+  const pan=over?reach*ease*ease*(3-2*ease):0
+  c.save();c.translate(pan,0)
   c.drawImage(bg,0,0,1280,720)
+  if(pan){
+    c.translate(pan>0?0:2560,0);c.scale(-1,1);c.drawImage(bg,0,0,1280,720)
+  }
+  c.restore()
   for(let i=0;i<80;i++){
     const x=(i*313+t*(.4+i%4*.24))%1280
     const y=(i*193+t*.47+13*Math.sin(i+t*.03))%725
@@ -272,15 +338,17 @@ export function paint(s:State,depth?:{x:number,y:number,scale:number}){
     oval(i%2?'#ffcd75':'#ff5747',0,0,1+i%5,1.35);c.restore()
   }
   // Keep the attacker in front, so a raised knee is never hidden up close.
+  c.save();c.translate(pan,0)
   const soraFirst=!s.cpu.move||!!s.player.move
-  if(soraFirst)ninja(s.cpu,-1,t)
-  ninja(s.player,1,t,s.aya)
-  if(!soraFirst)ninja(s.cpu,-1,t)
+  if(soraFirst)ninja(s.cpu,-1,t,m.cpu)
+  ninja(s.player,1,t,m.player,s.aya)
+  if(!soraFirst)ninja(s.cpu,-1,t,m.cpu)
   impact(c,s,s.hitX,s.hitY)
-  c.restore()
-  hud(s)
+  c.restore();c.restore()
+  const won=s.phase==='Victory'
+  hud(s,(won?s.cpu.x+135:s.player.x-135)+reach,(won?s.player.x:s.cpu.x)+reach)
 }
-function hud(s:State,modeShadow=false){
+function hud(s:State,title:number,winner:number,modeShadow=false){
   for(const d of [1,-1]){
     const p=d===1?s.player:s.cpu,color=d===1&&s.aya?'#ce91ff':d===1?red:jade
     c.save();c.translate(d===1?60:1220,0);c.scale(d,1)
@@ -308,8 +376,18 @@ function hud(s:State,modeShadow=false){
     label('E M B E R   T E M P L E',640,626,16,gold)
     label(trait,640,602,17,'#fff0cf')
   }else if(s.phase!=='fight'){
-    rect('#100b1ad9',0,234,1280,152)
-    label(s.phase.toUpperCase(),640,310,64,gold)
-    label('Press R for a rematch',640,354,23,'white')
+    // Let the body land first, and keep the result clear of both fighters.
+    c.save();c.globalAlpha=Math.max(0,Math.min(1,(s.time-s.hitSeed-30)/16))
+    c.shadowColor='#1a0716';c.shadowBlur=22;c.shadowOffsetY=3
+    let x=Math.max(250,Math.min(1030,title))
+    // No room over the body? Use the open side of the winner.
+    if(Math.abs(x-winner)<285)x=winner+(s.phase==='Victory'?-330:330)
+    c.strokeStyle='#2a0f22';c.lineJoin='round'
+    for(const [text,y,size,color] of [[s.phase.toUpperCase().split('').join(' '),300,54,gold],['Press R for a rematch',338,21,'#fff0cf']] as const){
+      c.font='bold '+size+'px Georgia, serif';c.textAlign='center';c.lineWidth=size/7
+      c.strokeText(text,x,y)
+      label(text,x,y,size,color)
+    }
+    c.restore()
   }
 }

@@ -1,0 +1,10 @@
+{"name":"finish","description":"The loser ends flat on the boards while each winner celebrates, in both views.","steps":[
+  {"script":"bots/round.ts","args":{}},{"assert":"state.phase === 'Victory'"},
+  {"step":30},{"screenshot":"ren-hips-land"},{"step":14},{"screenshot":"ren-back-lands"},{"step":76},{"screenshot":"ren-wins"},
+  {"key":"KeyV","steps":1},{"assert":"state.graphics === '2D'"},{"screenshot":"ren-wins-painted"},{"key":"KeyV","steps":1},
+  {"key":"KeyR","steps":1},{"assert":"state.phase === 'ready' && state.cpu.hp === 100"},{"screenshot":"rematch"},
+  {"key":"KeyC","steps":1},{"script":"bots/round.ts","args":{}},{"assert":"state.aya && state.phase === 'Victory'"},
+  {"step":72},{"screenshot":"aya-hops"},{"step":78},{"screenshot":"aya-wins"},
+  {"key":"KeyR","steps":1},{"key":"KeyA","steps":10},{"until":"state.phase === 'Defeat'","max":2400},
+  {"step":140},{"screenshot":"sora-wins"},{"key":"KeyV","steps":1},{"screenshot":"sora-wins-painted"}
+]}

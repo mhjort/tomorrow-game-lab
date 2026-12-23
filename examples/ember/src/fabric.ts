@@ -77,7 +77,7 @@ export function garment(mesh:T.SkinnedMesh,cuff:number){
   const delta=new T.Vector3(),saved=new T.Vector3()
   const transform=new T.Matrix4()
   let initialized=false
-  return (time:number,reset:boolean,grounded:boolean)=>{
+  return (time:number,reset:boolean,floor=false)=>{
     for(const [i,bone] of mesh.skeleton.bones.entries()){
       bones[i]!.multiplyMatrices(bone.matrixWorld,mesh.skeleton.boneInverses[i]!).multiply(mesh.bindMatrix)
     }
@@ -93,7 +93,7 @@ export function garment(mesh:T.SkinnedMesh,cuff:number){
       }
       p.target.copy(p.rest).applyMatrix4(mat)
       p.out.copy(p.normal).transformDirection(mat)
-      if(!initialized||reset||!p.free||grounded){
+      if(!initialized||reset||!p.free){
         p.last.copy(p.target);p.position.copy(p.target)
         continue
       }
@@ -123,6 +123,7 @@ export function garment(mesh:T.SkinnedMesh,cuff:number){
         if(inset<-.45)delta.addScaledVector(p.out,-.45-inset)
         delta.clampLength(0,10*p.free)
         p.position.copy(p.target).add(delta)
+        if(floor)p.position.y=Math.max(p.position.y,Math.min(1,p.target.y))
       }
     }
     for(const p of nodes){
@@ -167,8 +168,8 @@ export function coatPanel(root:T.Group,side:number,ren:boolean){
   }
   let previousX=0
   const diff=new T.Vector3(),old=new T.Vector3()
-  return (x:number,hip:number,lunge:number,twist:number,swing:number,time:number,reset:boolean,fall:number)=>{
-    cloth.visible=fall<.95
+  return (x:number,hip:number,lunge:number,twist:number,swing:number,time:number,reset:boolean,pitch=0)=>{
+    const tip=Math.cos(pitch),swingOut=Math.sin(pitch)
     const dx=T.MathUtils.clamp(x-previousX,-12,12)
     previousX=x
     for(const n of nodes){
@@ -179,7 +180,13 @@ export function coatPanel(root:T.Group,side:number,ren:boolean){
       rest.set(back+(u-.5)*width*(.72+.35*v)-v*length*Math.sin(flare),
         hip+21-v*length*Math.cos(flare)-v*(4*Math.sin(phase)+5*u),
         side*(23+10*Math.sin(phase*.7)+19*Math.min(1,3*v)+3*Math.sin(phase*4+v)))
-      if(reset||v===0||fall>.7){
+      if(pitch){
+        // Follow the pelvis down. The free edge comes to rest on the boards.
+        const forward=rest.x-lunge,height=rest.y-hip
+        rest.x=lunge+height*swingOut+forward*tip
+        rest.y=Math.max(2+4*v,hip+height*tip-forward*swingOut)
+      }
+      if(reset||v===0){
         p.copy(rest);last.copy(rest)
         continue
       }
@@ -207,6 +214,7 @@ export function coatPanel(root:T.Group,side:number,ren:boolean){
         n.p.z=side*Math.max(side*n.p.z,side*n.rest.z-1)
         diff.subVectors(n.p,n.rest).clampLength(0,23*n.v)
         n.p.copy(n.rest).add(diff)
+        if(pitch)n.p.y=Math.max(n.p.y,2)
       }
     }
     nodes.forEach(({p},i)=>attr.setXYZ(i,p.x,p.y,p.z))

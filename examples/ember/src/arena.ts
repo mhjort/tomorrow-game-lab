@@ -166,8 +166,10 @@ export function createArena(hud:T.CanvasTexture,renModel:T.Object3D,soraModel:T.
     const mid=(s.player.x+s.cpu.x)*.5-640
     const distance=T.MathUtils.clamp(715+(s.cpu.x-s.player.x-200)*.32,713,1080)
     const rise=s.player.height
-    camera.position.set(mid*.85,252+rise*.55,distance+rise*.76)
-    camera.lookAt(mid*.83+(s.freeze?s.freeze%2?4:-4:0),162+rise*.55,0)
+    // Ease back after the knockout to fit the body, the raised fists and the result.
+    const end=s.phase==='Victory'||s.phase==='Defeat'?T.MathUtils.smoothstep(s.time-s.hitSeed,6,70):0
+    camera.position.set(mid*.85,252+rise*.55+22*end,distance+rise*.76+150*end)
+    camera.lookAt(mid*.83+(s.freeze?s.freeze%2?4:-4:0),162+rise*.55+26*end,0)
     if(last!==s.time||s.aya!==(active===aya))pose(s,player,cpu)
     drift(s.time)
     camera.updateMatrixWorld()
@@ -177,7 +179,12 @@ export function createArena(hud:T.CanvasTexture,renModel:T.Object3D,soraModel:T.
     flash.color.set(s.blocked?0x48deff:0xff862f)
     flash.intensity=s.fx?(s.airImpact?90000:s.heavy?64000:43000)*Math.exp(-age(s)*.42):0
     point.set(x,y,22).project(camera)
-    paint(s,{x:640*(1+point.x),y:360*(1-point.y),scale:1010/camera.position.z})
+    const hitX=640*(1+point.x),hitY=360*(1-point.y)
+    // Set the result in the empty air above the fallen body.
+    point.set(s.phase==='Victory'?s.cpu.x-505:s.player.x-775,0,0).project(camera)
+    const title=640*(1+point.x)
+    point.set((s.phase==='Victory'?s.player.x:s.cpu.x)-640,0,0).project(camera)
+    paint(s,{player,cpu},{x:hitX,y:hitY,scale:1010/camera.position.z,title,winner:640*(1+point.x)})
     hud.needsUpdate=true
     renderer.render(scene,camera)
   }}

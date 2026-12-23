@@ -1,4 +1,5 @@
 import type {Fighter} from './duel.ts'
+import {fallPose,landing,settled} from './finish.ts'
 
 export const segments=20
 const stepDistance=46
@@ -8,7 +9,7 @@ function smooth(x:number){
   return u*u*(3-2*u)
 }
 export function motion(x:number){
-  return {x,guard:0,walk:0,travel:0,fall:0,age:0,phase:.5,weightShift:0,sway:0,height:0,drift:0,sink:0,sinkVelocity:0,vary:[0,0,0],impact:0,stun:0,move:'',weight:0,recoil:0,
+  return {x,guard:0,walk:0,travel:0,fall:0,cheer:0,cheerSeed:0,age:0,phase:.5,weightShift:0,sway:0,height:0,drift:0,sink:0,sinkVelocity:0,vary:[0,0,0],impact:0,stun:0,move:'',weight:0,recoil:0,
     cloth:[0,1].map(tail=>Array.from({length:segments+1},(_,i)=>({
       x:-i*(tail?5.8:7.4),y:-i*(tail?2.4:.9),angle:tail?-.42:-.16,velocity:0
     })))}
@@ -18,7 +19,7 @@ export type Motion=ReturnType<typeof motion>
 
 // A damped hinge at each link transmits neck movement down the silk.
 // Integrate on simulation ticks so pausing and camera switches preserve the pose.
-export function animate(m:Motion,f:Fighter,d:number,time:number,finished:boolean){
+export function animate(m:Motion,f:Fighter,d:number,time:number,finished:boolean,won=false){
   const dx=(f.x-m.x)*d
   m.x=f.x
   m.guard+=Math.max(-.25,Math.min(.33,Number(f.guard)-m.guard))
@@ -60,7 +61,11 @@ export function animate(m:Motion,f:Fighter,d:number,time:number,finished:boolean
   m.sink+=m.sinkVelocity
   if(!f.jump&&Math.abs(m.sink)+Math.abs(m.sinkVelocity)<.01)m.sink=m.sinkVelocity=0
   m.height=f.height
-  if(!f.hp)m.fall=Math.min(36,m.fall+1)
+  // Knocked out in the air: go limp, but keep the landing for the boards.
+  if(!f.hp)m.fall=Math.min(f.height?10:settled,m.fall+1)
+  // No two wins rest alike.
+  if(won&&!m.cheer)m.cheerSeed=time%997
+  if(won&&!f.jump)m.cheer++
   if(f.move&&f.hp&&!f.stun&&!finished){
     m.age=f.age;m.move=f.move;m.weight=1
   }else if(m.move){
@@ -69,6 +74,8 @@ export function animate(m:Motion,f:Fighter,d:number,time:number,finished:boolean
     if(!m.weight)m.move=''
   }
   const {j,k}=action(m)
+  // Lying down, the silk drapes over the shoulder and spreads along the boards.
+  const slack=smooth((m.fall-landing.hips)/20)
   const impulse=Math.max(-.9,Math.min(.6,dx*.076))+.22*j+.34*k-.32*m.recoil
   for(const [tail,nodes] of m.cloth.entries()){
     const length=tail?6.35:7.7
@@ -78,7 +85,8 @@ export function animate(m:Motion,f:Fighter,d:number,time:number,finished:boolean
     for(let i=1;i<=segments;i++){
       const n=nodes[i]!,p=nodes[i-1]!
       const flutter=Math.sin(time*.099-i*.36+tail*.9+d)*.47
-      const target=.56*p.angle+.44*(base+flutter+.39*impulse)
+      const loose=.56*p.angle+.44*(base+flutter+.39*impulse)
+      const target=loose+slack*((i<5?-.75:.03*Math.sin(i*1.3))-loose)
       n.velocity=.66*n.velocity+.18*(target-n.angle)
       n.angle+=n.velocity
       n.x=p.x-length*Math.cos(n.angle)
@@ -109,7 +117,7 @@ export function action(m:Motion){
   const j=jab?smooth((age-2)/5)*(1-smooth((age-8)/11)):0
   const chamber=kick?smooth((age-2)/9)*(1-smooth((age-21)/12)):0
   const wind=kick?Math.sin(Math.PI*clamp(age/12)):jab?Math.sin(Math.PI*clamp(age/5)):0
-  const fall=smooth((m.fall-3)/23)
+  const fall=fallPose(m.fall).weight
   const w=m.weight
   return {air,k:k*w+air.extension,j:j*w,chamber:chamber*w,wind:wind*w,fall}
 }

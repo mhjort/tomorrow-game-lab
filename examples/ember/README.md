@@ -28,6 +28,8 @@ From the repository root, run `pnpm install` and `pnpm --filter ember dev`. Open
 
 Sora raises his knee and holds it before he kicks. That is your cue. He learns what you repeat, so mix your attacks.
 
+A knockout drops the loser in stages: hips, back, head, arms, then the legs slide flat. Ren drives his fist at the sky, Aya hops with both arms up and Sora flexes. Each plays this once, then stands at ease: catching their breath, shifting weight, glancing around and gesturing at uneven moments that differ from win to win. The timing is in [src/finish.ts](src/finish.ts).
+
 The rules are in [src/duel.ts](src/duel.ts). After changing a number, run `node scripts/balance.ts` to see how beginners, skilled players and button mashers fare with each fighter.
 
 ## Blender-only rigging and export
