@@ -26,7 +26,7 @@ Output goes to `.lab/runs/<ts>/`, with `.lab/runs/latest` linking to the newest 
 
 Exit codes: 0 = pass, 1 = a scenario failed or there was a console error, 2 = setup failure.
 
-For motion defects or a requested gameplay clip, use only the relevant replay and capture steps in `references/motion-review.md`. It covers replaying consecutive ticks, checking deformed triangles and capturing the actual game with synchronized sound.
+For a reported motion defect or a requested gameplay clip, use only the relevant replay and capture steps in `references/motion-review.md`. It covers replaying consecutive ticks, checking deformed triangles and capturing the actual game with synchronized sound.
 
 ### Scenarios (`tests/scenarios/*.json`, run in name order, fresh page each)
 ```json
@@ -50,6 +50,7 @@ For motion defects or a requested gameplay clip, use only the relevant replay an
 - `state` in expressions is `__game.getState()`; `result` is what the last `script` or `eval` step returned, so a bot can run an A/B check ("climbing speeds the swing up, compared with not climbing") and an `assert` can test it: `{ "assert": "result.climbed > result.held" }`.
 - Write one scenario per brief rule. `input` steps skip the real controls, so also write **at least one real-input scenario per control scheme**: a held `drag`/`key`, asserts while it is held (no drift), then the release (see the controls reference in the `web-game-runtime` skill). Include a full-game bot and a boot scenario that takes an **overview** screenshot framed like the key art.
 - Give every screenshot that is framed like a reference frame a `compare` path (the overview → `keyart.png`, chase shots → the matching video frame). The visual judge compares only these pairs for palette and composition. Other shots (debug cameras, modal cards, the win screen) are context for polish only.
+- **Always capture motion frames.** Stills hide flicker. In one scenario, take two bursts of 6–8 consecutive ticks: one during the main action, one while the camera moves (if it can). Alternate `{ "step": 1 }` and `{ "screenshot": "motion-action-01" }`, `-02`, … (`motion-camera-01`, … for the other), with no `compare`. To keep a control held through a burst, start it with `"release": false`. Flip through the frames yourself: look for surfaces that flicker or shimmer, parts that pop or jump, and sliding feet. The pack lists them for the visual judges.
 - For each changed interaction, capture the real control path before, during and after the change in each affected view. For example, press the character switch key, capture the alternate fighter, perform an attack, then switch back. Assert state as well as capturing the rendered result.
 - Open the captures after each iteration. Compare variants at gameplay scale and review motion through recovery. Record the expected appearance, observed result and evidence filenames. Flag a visible mismatch with the request even when state assertions pass. If a view was never inspected, mark it unverified.
 - When a defect is reported on one character, inspect the same action on every other character, including the CPU opponent, even if the fix only touches one. Shared poses and rigs often carry a milder version. Report what you find before calling the action done.
@@ -103,6 +104,8 @@ When iterating:
 - **Don't move the target.** Judges never read `art-bible.md` or notes, but the builder does. Write what you learn while iterating in `design/notes.md`, not into the art bible: a judge that read the art bible quoted the builder's fixes back as reference facts.
 - Keep the framing of `compare` shots fixed between rounds unless the fix is about the camera; otherwise rounds aren't comparable.
 - Re-run the playtest and `visual-pack.ts`, then only the judges whose inputs changed (e.g. the visual panel only after a `style.json` tweak).
+- If the same element still looks wrong after two fixes, rebuild it another way instead of tuning it again.
+- The first PASS is a draft: `make-web-game` step 9 does one polish pass and a fresh judged round after it.
 - Stop after 10 rounds and report what is left, with the scores of judges run on the final build (not an earlier one).
 
 ## Thresholds

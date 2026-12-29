@@ -11,6 +11,7 @@ Scripts (in this skill's `scripts/` dir): `extract-frames.sh`, `crop-frame.sh` (
 ## Steps
 
 1. **Collect references.** Copy every reference into `design/reference/` and keep the original filenames.
+   **No reference given?** Find 3–6 photos or footage frames of the real thing (the main subjects and the setting) and save them in `design/reference/real/`, with each source URL and licence in `design/reference/real/sources.md`. Look at each one and note proportions, how parts join, how the material takes light, and what the background is made of. They show how things are built, not the game's palette or framing, so never copy one to `keyart.png`. They are for study: don't ship them in the game or use them as textures, and commit only those whose licence allows it.
 2. **Video?** Extract key frames and a contact sheet:
    ```bash
    bash <skill>/scripts/extract-frames.sh design/reference/clip.mp4 design/reference/frames 12

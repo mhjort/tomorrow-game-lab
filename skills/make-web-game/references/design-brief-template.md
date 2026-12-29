@@ -16,6 +16,9 @@ Inventory: `design/reference/inventory.md` (one crop per element; the nouns abov
 What the video shows that v1 cuts: …
 What v1 adds that the video doesn't show, and why: … (e.g. "a HUD clock: the fail state needs a timer"). Build gameplay needs from inventory items where possible.
 
+## Decisions made without the user (delete if none)
+- <question> → <choice>, because …
+
 ## Core loop
 <verb> → <verb> → <feedback> → repeat. (e.g. aim → putt → watch roll → next shot)
 
