@@ -64,7 +64,7 @@ tests/scenarios/*.json ──► playtest.ts ──► .lab/runs/<ts>/report.jso
                 visual-fidelity  gameplay      technical     asset-quality      (parallel subagents,
                  vs key art      vs brief      errors/perf    previews + GLBs    each sees only its inputs)
                      └──────────────┴──────┬───────┴──────────────┘
-                                     aggregate.ts ──► verdict.md (PASS / fix list) ──► iterate (≤10 rounds)
+                                     aggregate.ts ──► verdict.md (PASS / fix list) ──► iterate (≤10 rounds, incl. a polish pass)
 ```
 
 The game exposes `window.__game` with these members:
